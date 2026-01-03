@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playlist Manager</title>
+    <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
+  </head>
+  <body class="layui-container">
+    <div style="text-align: center">
+      <b class="layui-font-green" style="font-size: 3rem">LX-Source <i>Next</i></b>
+      <p class="layui-font-black" style="font-size: 1.5rem">多功能音乐解析系统</p>
+      <p class="layui-font-gray">播放列表（管理器）</p>
+    </div>
+    <div class="layui-card layui-panel">
+      <div class="layui-card-header">打开文件</div>
+      <div class="layui-card-body">
+        <span class="layui-font-red">提示：支持打开后缀为 <code>lxmc</code> 与 <code>json</code> 的 LX-Music 播放列表文件</span>
+        <div class="layui-upload-drag" style="display: block" id="upld">
+          <i class="layui-icon layui-icon-upload"></i>
+          <div>点击选择，或将文件拖拽到此处</div>
+        </div>
+      </div>
+    </div>
+    <div class="layui-card layui-panel">
+      <div class="layui-card-header">列表信息</div>
+      <div class="layui-card-body">
+        <a onclick="refresh()"><code>刷新</code></a>
+        <a onclick="lxspls.drop()"><code>清缓存</code></a>
+
+        <!-- <table id="meta" lay-filter="meta"></table> -->
+
+        <div id="show"></div>
+      </div>
+    </div>
+    <div class="layui-card layui-panel">
+      <div class="layui-card-header">列表数据</div>
+      <div class="layui-card-body">
+        <!-- <a onclick="sel()"><code>添加选中项到列表</code></a> -->
+
+        <table id="data" lay-filter="data"></table>
+
+        <!-- <div id="list"></div> -->
+
+        <!-- <a onclick="pls.init()"><code>pls.init()</code></a>
+        <a onclick="pls.show()"><code>pls.show()</code></a>
+
+        <div class="layui-row layui-col-space8" style="text-align:center">
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+          <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-panel">
+            <span class="layui-font-black">播放列表</span>
+            </div>
+          </div>
+        </div> -->
+      </div>
+    </div>
+    <div style="text-align: center">
+      <p class="layui-font-black">© 2023-2025 LX-Source Project.</p>
+      <p class="layui-font-gray">仅供调试使用，请对接客户端以获得最佳体验！</p>
+      <br />
+    </div>
+  </body>
+  <script src="../lib/pako@2.1.0/pako.es5.min.js"></script>
+  <!-- <script src="../lib/pako@2.1.0/pako_inflate.es5.min.js"></script> -->
+  <script src="../lib/layui@2.9.27/layui.js"></script>
+  <script src="../lib/lxs/common.js"></script>
+  <!-- <script src="../lib/localforage@1.10.0/localforage.min.js"></script>
+  <script src="../lib/lxs/playlist.js"></script> -->
+  <script src="../lib/lxs/lxspls.js"></script>
+  <!-- <script src="../conf.js"></script> -->
+  <script src="pls.js"></script>
+</html>

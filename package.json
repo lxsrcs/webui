@@ -1,0 +1,33 @@
+{
+  "name": "lx-source-webui",
+  "version": "1.1.14",
+  "description": "LX-Source WebUI",
+  "main": "gulpfile.js",
+  "scripts": {
+    "dev": "cross-env NODE_ENV=development gulp dev",
+    "build": "cross-env NODE_ENV=production gulp build",
+    "clean": "gulp clean",
+    "verify": "es-check es5 dist/public/**/*.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Zxwy",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@babel/core": "^7.28.5",
+    "@babel/preset-env": "^7.28.5",
+    "@types/jquery": "^3.5.33",
+    "cross-env": "^10.1.0",
+    "del": "^6.1.1",
+    "es-check": "^9.5.2",
+    "gulp": "^5.0.1",
+    "gulp-babel": "^8.0.0",
+    "gulp-clean-css": "^4.3.0",
+    "gulp-file": "^0.4.0",
+    "gulp-htmlmin": "^5.0.1",
+    "gulp-if": "^3.0.0",
+    "gulp-replace": "^1.1.4",
+    "gulp-terser": "^2.1.0",
+    "gulp-zip": "^5.1.0",
+    "path": "^0.12.7"
+  }
+}

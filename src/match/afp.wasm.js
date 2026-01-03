@@ -1,0 +1,1 @@
+fetch("afp.wasm").then((a=>a.arrayBuffer())).then((a=>{globalThis.WASM_BINARY=a}));

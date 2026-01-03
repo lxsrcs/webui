@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Music Search</title>
+    <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
+  </head>
+  <body>
+    <div class="layui-container">
+      <div style="text-align: center">
+        <b class="layui-font-green" style="font-size: 3rem">LX-Source <i>Next</i></b>
+        <p class="layui-font-black" style="font-size: 1.5rem">多功能音乐解析系统</p>
+        <p class="layui-font-gray">音乐搜索（测试版）</p>
+      </div>
+      <div class="layui-card layui-panel">
+        <div class="layui-card-header">参数设置</div>
+        <div class="layui-card-body">
+          <form class="layui-form layui-form-pane" lay-filter="fm" id="fm">
+            <div class="layui-form-item">
+              <label class="layui-form-label">来源</label>
+              <div class="layui-input-block">
+                <input type="radio" name="pt" value="wy" title="小芸 WY" checked />
+                <!-- <input type="radio" name="pt" value="mg" title="小蜜 MG" /> -->
+                <input type="radio" name="pt" value="kw" title="小蜗 KW" />
+                <!-- <input type="radio" name="pt" value="kg" title="小枸 KG" />
+                <input type="radio" name="pt" value="tx" title="小秋 TX" />
+                <input type="radio" name="s" value="lx" title="小洛 LX" /> -->
+              </div>
+            </div>
+            <div class="layui-form-item">
+              <label class="layui-form-label">音乐</label>
+              <div class="layui-input-block">
+                <input type="text" name="q" lay-verify="required" autocomplete="off" class="layui-input" />
+              </div>
+            </div>
+            <div class="layui-form-item">
+              <label class="layui-form-label">类型</label>
+              <div class="layui-input-block">
+                <input type="radio" name="t" value="so" title="单曲 song" checked />
+                <!-- <input type="radio" name="t" value="al" title="专辑 album" />
+                <input type="radio" name="t" value="ar" title="歌手 artist" />
+                <input type="radio" name="t" value="pl" title="歌单 playlist" />
+                <input type="radio" name="t" value="us" title="用户 user" />
+                <input type="radio" name="t" value="mv" title="视频 mv" /> -->
+                <input type="radio" name="t" value="ly" title="歌词 lyric" />
+                <!-- <input type="radio" name="t" value="dj" title="电台 radio" /> -->
+              </div>
+            </div>
+            <div class="layui-form-item">
+              <div class="layui-input-block">
+                <button type="button" class="layui-btn" lay-submit lay-filter="form">
+                  立即提交
+                </button>
+                <button type="reset" class="layui-btn layui-btn-primary">
+                  重置
+                </button>
+                <button type="button" class="layui-btn layui-btn-primary layui-border-blue" onclick="setKey()">
+                  设置密钥
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="layui-card layui-panel">
+        <div class="layui-card-header">搜索结果</div>
+        <div class="layui-card-body">
+          <table id="result" lay-filter="result"></table>
+        </div>
+      </div>
+      <div style="text-align: center">
+        <p class="layui-font-black">© 2023-2025 LX-Source Project.</p>
+        <p class="layui-font-gray">仅供调试使用，请对接客户端以获得最佳体验！</p>
+        <br />
+      </div>
+    </div>
+  </body>
+  <!-- <script type="text/html" id="toolTmpl">
+    <div class="layui-clear-space">
+      <a class="layui-btn layui-btn-xs" lay-event="play">
+        <i class="layui-icon layui-icon-play"></i>
+        播放
+      </a>
+      {{# if (d.lyrics){ }}<a class="layui-btn layui-btn-xs layui-bg-blue" lay-event="lrc">歌词</a>{{# } }}
+      <a class="layui-btn layui-btn-xs" lay-event="show">详情</a>
+    </div>
+  </script> -->
+  <script src="../lib/layui@2.9.27/layui.js"></script>
+  <script src="../lib/lxs/common.js"></script>
+  <script src="../conf.js"></script>
+  <script src="search.js"></script>
+</html>

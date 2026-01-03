@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LX-Source Design</title>
+    <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
+  </head>
+  <body>
+    <div style="text-align: center">
+      <p><b>「LX-Source 致力于让用户在一个平台找到所有想听的歌」</b></p>
+      <p>—— Zxwy</p>
+      <br />
+      <p>音乐平台不易，如有实力请在官方平台购买会员收听正版！</p>
+      <br />
+      <a
+        href="../outer/#/url/wy/1336428387"
+        target="_blank"
+        rel="noopener noreferrer"
+        >背景音乐</a
+      >
+      <br />
+      <audio id="au" preload="none" controls></audio>
+      <br />
+      <p>更新日期：2025/11/16</p>
+      <img src="owo.svg" alt="^_^" style="max-width: 100%" />
+    </div>
+  </body>
+  <script src="../conf.js"></script>
+  <script>
+    document.getElementById('au').src =
+      ((typeof api === 'string' && api) || '../') +
+      'api/v0/url/wy/1336428387/320k?jmp';
+  </script>
+</html>

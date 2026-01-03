@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>LX Source API</title>
+</head>
+
+<body>
+  <h1 onclick="location.href='outer/'">LX Source API</h1>
+  当你看到这个页面时,服务已经成功跑起来了~
+  <h2>示例:</h2>
+  <script>
+    /**@param {string} s*/
+    function p(s) {
+      var o = s.split('|');
+      for (var i = 0; i < o.length; i++) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = o[i]; o[i] = o[j], o[j] = t;
+      }
+      return { i: 0, v: o };
+    };
+    var pls = {
+      wy: p('434022356|27646205|2640405134|567384165|2155423468|33937485|2693474798|2072872747|818118|178139|34532597|1858481622|2656567752|4331248|5251825|2041193850|1968773532|308714|1950533180|537076556|432486474|1337949941|1479543416|2616680887|2062383170|2619121541|1999253939|1912598037|1904248671|1418163109|191134|4083399|3321686903|2058611025'),
+      mg: p('60054702010|60054701941|69938800832|69069909527|69058500228|6005752B2YB|6005971FHR1|6005753JF5S|60070101130|69938801475|69938800911|69078811446|6005663PHD9|60054701962'),
+      kw: p('236891|26428340|133360|112051|176704047|284992170|234498357|6976836|1065516|25966867|6420245|219336734|238691161|207807592|39982485|156483846|68745354|85514858|241152369|224527158|1870477|173642425|264797328|239354661|164400907|51575555|16091854|417163062|261077904|35380349'),
+      kg: p('BD37C61E0EF01EE4E5926D78EF451CA3|6CDBC4088C0C8AC548BEA1731D3E8AB0|AA9A957B736CD6BA0268D870F4B1DF26|34909C9D67B78B448EF9D3695AEAE3B5|BF0E42E33C8A479B34A3085EAE6B1ABC'),
+    };
+    /**@param {keyof pls} s @param {string} q*/
+    function l(s, q) {
+      window.open(["outer/#/url", s, pls[s].v[pls[s].i++ % pls[s].v.length], q].join("/"));
+    };
+    function script() {
+      open(base + 'api/v0/lx-script.js?raw');
+    }
+  </script>
+  <ul>
+    <li>0. <a onclick="script()">获取源脚本</a></li>
+    <li>1. <a onclick="l('wy','320k')">WY小芸源</a></li>
+    <li>2. <a onclick="l('mg','320k')">MG小蜜源</a></li>
+    <li>3. <a onclick="l('kw','320k')">KW小蜗源</a></li>
+    <li>4. <a onclick="l('kg','128k')">KG小枸源</a></li>
+    <!-- <li>5. <a onclick="l('tx',['002Le9vl2JlYDK','0013Xlvm0ZKNnA'],'128k')">TX小秋源</a></li> -->
+  </ul>
+  <h2>状态:</h2>
+  <ul>
+    <li>
+      已持续运行
+      <strong id="lxs_run_d">20</strong> 天
+      <strong id="lxs_run_h">21</strong> 时
+      <strong id="lxs_run_m">10</strong> 分
+      <strong id="lxs_run_s">08</strong> 秒
+    </li>
+    <li>
+      调用:
+      <strong id="lxs_sum_acc">0</strong>
+      /解析:
+      <strong id="lxs_sum_req">0</strong>
+      /成功:
+      <strong id="lxs_sum_sec">0</strong>
+    </li>
+    <li>
+      版本号:
+      <strong id="lxs_ver">dev</strong>
+    </li>
+    <li><strong id="lxs_err"></strong></li>
+  </ul>
+  <script src="conf.js"></script>
+  <script>
+    var base = (typeof api === 'string' && api) || '';
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", base + "api/v0/", true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          try {
+            var res = JSON.parse(xhr.responseText);
+            document.getElementById("lxs_sum_acc").innerText = res.summary.Accessn;
+            document.getElementById("lxs_sum_req").innerText = res.summary.Request;
+            document.getElementById("lxs_sum_sec").innerText = res.summary.Success;
+
+            var startTime = new Date(res.summary.StartAt * 1e3);
+            var rd = document.getElementById("lxs_run_d");
+            var rh = document.getElementById("lxs_run_h");
+            var rm = document.getElementById("lxs_run_m");
+            var rs = document.getElementById("lxs_run_s");
+
+            function padTime(str) {
+              str = String(str);
+              while (str.length < 2) {
+                str = "0" + str;
+              }
+              return str;
+            }
+
+            function updateTimer() {
+              var elapsed = new Date() - startTime;
+              rd.innerText = padTime(Math.floor(elapsed / 864e5));
+              rh.innerText = padTime(Math.floor((elapsed % 864e5) / 36e5));
+              rm.innerText = padTime(Math.floor((elapsed % 36e5) / 6e4));
+              rs.innerText = padTime(Math.floor((elapsed % 6e4) / 1e3));
+            }
+
+            updateTimer(); setInterval(updateTimer, 1e3);
+
+            document.getElementById("lxs_ver").innerText = res.version;
+
+            if (res.auth.apikey && !localStorage.getItem("apipass")) {
+              var key = prompt("请填写API密钥");
+              if (key) {
+                localStorage.setItem("apipass", key);
+              }
+            }
+          } catch (err) {
+            document.getElementById("lxs_err").innerText = err.message || String(err);
+          }
+        } else {
+          document.getElementById("lxs_err").innerText = "请求失败，状态码：" + xhr.status;
+        }
+      }
+    };
+    xhr.send();
+  </script>
+  <style>
+    html,
+    body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      text-align: center;
+      margin-top: 30px;
+      overflow: auto;
+    }
+
+    * {
+      color: rgb(100, 100, 100);
+    }
+
+    a {
+      color: #42b983;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    ul,
+    li {
+      margin: 0;
+    }
+
+    ul {
+      margin-left: -40px;
+      line-height: 30px;
+    }
+
+    li {
+      list-style: none;
+    }
+  </style>
+</body>
+
+</html>

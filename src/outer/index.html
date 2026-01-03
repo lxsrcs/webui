@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LX-Source Outer Player</title>
+    <meta name="referrer" content="no-referrer" />
+    <!-- <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"> -->
+    <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../lib/aplayer@1.10.1/APlayer.min.css" />
+    <link rel="stylesheet" href="../lib/lxs/mobileplayer.css">
+    <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
+  </head>
+  <!-- Player -->
+  <body>
+    <div class="layui-container">
+      <div style="text-align: center">
+        <b class="layui-font-green" style="font-size: 3rem">LX-Source <i>Next</i></b>
+        <p class="layui-font-black" style="font-size: 1.5rem">多功能音乐解析系统</p>
+        <p class="layui-font-gray">Ver 250819</p>
+      </div>
+      <!-- 音乐解析 -->
+      <div class="layui-card layui-panel">
+        <div class="layui-card-header">音乐解析</div>
+        <div class="layui-card-body">
+          <form class="layui-form layui-form-pane" lay-filter="fm" id="fm">
+            <div class="layui-form-item">
+              <label class="layui-form-label">方法</label>
+              <div class="layui-input-block">
+                <input lay-filter="m" type="radio" name="m" value="url" title="链接" checked />
+                <input lay-filter="m" type="radio" name="m" value="lrc" title="歌词" />
+                <input lay-filter="m" type="radio" name="m" value="mov" title="视频" />
+                <br />
+                <input lay-filter="m" type="radio" name="m" value="mid" title="音乐详情" />
+                <input lay-filter="m" type="radio" name="m" value="vid" title="视频详情" />
+              </div>
+            </div>
+            <div class="layui-form-item">
+              <label class="layui-form-label">来源</label>
+              <div class="layui-input-block">
+                <input type="radio" name="s" value="wy" title="小芸 WY" checked />
+                <input type="radio" name="s" value="mg" title="小蜜 MG" />
+                <input type="radio" name="s" value="kw" title="小蜗 KW" />
+                <input type="radio" name="s" value="kg" title="小枸 KG" />
+                <input type="radio" name="s" value="tx" title="小秋 TX" />
+                <!-- <input type="radio" name="s" value="lx" title="小洛 LX" /> -->
+              </div>
+            </div>
+            <div class="layui-form-item">
+              <label class="layui-form-label">音乐</label>
+              <div class="layui-input-block">
+                <input type="text" name="i" lay-verify="required" autocomplete="off" class="layui-input" />
+              </div>
+            </div>
+            <div class="layui-form-item">
+              <label class="layui-form-label">质量</label>
+              <div class="layui-input-block q" id="uq">
+                <input type="radio" name="uq" value="128k" title="标准 128k" />
+                <input type="radio" name="uq" value="192k" title="较高 192k" />
+                <input type="radio" name="uq" value="320k" title="极高 320k" checked />
+                <input type="radio" name="uq" value="flac" title="无损 flac" />
+                <input type="radio" name="uq" value="flac24bit" title="超品 flac24bit" />
+                <br />
+                <input type="radio" name="uq" value="dolby" title="高清环绕 dolby" />
+                <input type="radio" name="uq" value="sky" title="沉浸环绕 sky" />
+                <input type="radio" name="uq" value="master" title="超清母带 master" />
+                <input type="radio" name="uq" value="" title="默认音质?" />
+              </div>
+              <div class="layui-input-block q" id="vq" style="display: none">
+                <input type="radio" name="vq" value="240p" title="省流 240p" />
+                <input type="radio" name="vq" value="360p" title="流畅 360p" />
+                <input type="radio" name="vq" value="480p" title="清晰 480p" />
+                <input type="radio" name="vq" value="720p" title="高清 720p" checked />
+                <input type="radio" name="vq" value="1080p" title="超清 1080p" />
+              </div>
+            </div>
+            <div class="layui-form-item">
+              <div class="layui-input-block">
+                <button type="button" class="layui-btn" lay-submit lay-filter="form">
+                  立即提交
+                </button>
+                <button type="reset" class="layui-btn layui-btn-primary">
+                  重置
+                </button>
+                <button type="button" class="layui-btn layui-btn-primary layui-border-blue" onclick="setKey()">
+                  设置密钥
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- 播放控制 -->
+      <div class="layui-card layui-panel">
+        <div class="layui-card-header">播放控制</div>
+        <div class="layui-card-body">
+          <div id="info"></div>
+          <div id="player"></div>
+        </div>
+      </div>
+      <!-- Footer -->
+      <div style="text-align: center">
+        <p class="layui-font-black">© 2023-2025 LX-Source Project.</p>
+        <p class="layui-font-gray">仅供调试使用，请对接客户端以获得最佳体验！</p>
+        <br />
+      </div>
+    </div>
+  </body>
+  <!-- Dependencies -->
+  <!-- <script src="../lib/lxs/polyfill.min.js"></script> -->
+  <script src="../lib/aplayer@1.10.1/APlayer.min.js"></script>
+  <script src="../lib/dplayer@1.27.1/DPlayer.es5.min.js"></script>
+  <script src="../lib/layui@2.9.27/layui.js"></script>
+  <script src="../lib/lxs/common.js"></script>
+  <!-- <script src="../lib/localforage@1.10.0/localforage.min.js"></script>
+  <script src="../lib/lxs/playlist.js"></script> -->
+  <script src="../lib/lxs/lxspls.js"></script>
+  <script src="../conf.js"></script>
+  <script src="outer.js"></script>
+</html>

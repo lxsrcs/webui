@@ -1,0 +1,14 @@
+{
+  "presets": [
+    [
+      "@babel/preset-env",
+      {
+        "targets": { "ie": "11" },
+        "bugfixes": true,
+        "modules": false,
+        "useBuiltIns": true,
+        "forceAllTransforms": true
+      }
+    ]
+  ]
+}

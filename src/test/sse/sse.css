@@ -1,0 +1,90 @@
+/*# 使用细滚动条 */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-corner,
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #aaa;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #888;
+}
+html,
+* {
+  scrollbar-color: #aaa transparent;
+  scrollbar-width: thin;
+}
+/*# Zlog FE */
+/* Container 容器 */
+div.zlog {
+  font-weight: bold;
+  font-family: monospace;
+  background-color: #2f363c;
+  overflow-x: auto;
+  padding: 0 10px;
+  height: 100%;
+}
+.zlog * {
+  margin: 0.2% 0; /* 行间距 */
+  white-space: nowrap; /* 手机端不换行 */
+  font-size: 0.9rem;
+}
+@media screen and (min-width: 768px) {
+  .zlog * {
+    white-space: pre-wrap; /* 自动换行 */
+    word-wrap: break-word;
+  }
+}
+/* Prefix 前缀 */
+.zlog .pref {
+  color: #00ff00;
+  display: none;
+}
+/* Timestamp 时间 */
+.zlog .time {
+  color: #1e9fff;
+}
+/* Group 分组 */
+.zlog .subs {
+  color: #ff55ff;
+}
+/* Text 文本 */
+.zlog .text {
+  color: #ffffff;
+  font-weight: normal;
+}
+/* Info 信息 */
+.zlog .info {
+  color: #00ffff;
+}
+/* Warn 警告 */
+.zlog .warn {
+  color: #ffff00;
+}
+/* Error 错误 */
+.zlog .erro {
+  color: #ff0000;
+}
+/* Fatal 致命 */
+.zlog .fata {
+  color: #ffffff;
+  background-color: #ff0000;
+}
+/* Debug 调试 */
+.zlog .debu {
+  color: #ffffff;
+}
+/*# Html */
+body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+}
