@@ -103,7 +103,7 @@ export interface DPlayerVideoQuality {
 }
 
 export interface DPlayerVideo {
-    url: string;
+    url?: string;
     pic?: string | undefined;
     thumbnails?: string | undefined;
     type?: VideoType | string | undefined;

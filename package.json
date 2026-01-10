@@ -1,6 +1,6 @@
 {
   "name": "lx-source-webui",
-  "version": "1.1.14",
+  "version": "1.1.15",
   "description": "LX-Source WebUI",
   "main": "gulpfile.js",
   "scripts": {

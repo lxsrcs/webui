@@ -413,7 +413,7 @@ function selectElement(el) {
 function setCopy(el, data) {
   return function () {
     // 剪贴板仅 HTTPS 环境可用
-    if (isSecureContext && navigator.clipboard) {
+    if (navigator.clipboard) {
       navigator.clipboard
         .writeText(data || el.innerText)
         .then(function () {
@@ -478,8 +478,8 @@ function handleUrl(req, mid) {
     // [260101] 跳转附加密钥
     var key = localStorage.getItem(skey);
     function withKey(/**@type {string[]} */ p) {
-      if (key) p[p.length - 1] += '&key=' + encodeURIComponent(key);
-      return base + p.join('/'); //= base + withKey(['pic', req.s, req.i, '?jmp']).join('/')
+      p[p.length - 1] += key ? '?jmp&key=' + encodeURIComponent(key) : '?jmp';
+      return base + p.join('/'); //= base + withKey(['pic', req.s, req.i, '']).join('/')
     }
 
     writeInfo([
@@ -491,9 +491,9 @@ function handleUrl(req, mid) {
         '链接',
         ha('点击跳转', url.data),
         ' ',
-        ha('封面', withKey(['pic', req.s, req.i, '?jmp'])),
+        ha('封面', withKey(['pic', req.s, req.i, ''])),
         ' ',
-        ha('歌词', withKey(['lrc', req.s, req.i, 's?jmp'])),
+        ha('歌词', withKey(['lrc', req.s, req.i, 's'])),
         ' ',
         lr,
       ],
@@ -507,7 +507,7 @@ function handleUrl(req, mid) {
           name: mid.name,
           artist: ar,
           url: url.data,
-          cover: withKey(['pic', req.s, req.i, 's?jmp']),
+          cover: withKey(['pic', req.s, req.i, 's']),
           lrc: lrc,
         },
       ],
@@ -524,17 +524,17 @@ function handleUrl(req, mid) {
         album: mid.al.name,
         artwork: [
           {
-            src: withKey(['pic', req.s, req.i, 's?jmp']),
+            src: withKey(['pic', req.s, req.i, 's']),
             sizes: '256x256',
             type: 'image/jpg',
           },
           {
-            src: withKey(['pic', req.s, req.i, 'm?jmp']),
+            src: withKey(['pic', req.s, req.i, 'm']),
             sizes: '512x512',
             type: 'image/jpg',
           },
           {
-            src: withKey(['pic', req.s, req.i, 'l?jmp']),
+            src: withKey(['pic', req.s, req.i, 'l']),
             sizes: '1024x1024',
             type: 'image/jpg',
           },
@@ -570,10 +570,62 @@ function handleUrl(req, mid) {
   });
 }
 /**
+ * 播放视频（新版）
+ * @param {Form} req 表单
+ * @param {lxs.IMovieInfo} vid 响应
+ * @since 2026-01-10
+ */
+function handleVid(req, vid) {
+  handleCls();
+
+  var key = localStorage.getItem(skey);
+  function withKey(/**@type {string[]} */ p) {
+    p[p.length - 1] += key ? '?jmp&key=' + encodeURIComponent(key) : '?jmp';
+    return base + p.join('/');
+  }
+
+  var i = vid.file.findIndex(function (v) {
+    return v.qual === req.vq;
+  });
+
+  if (typeof DPlayer === 'function') {
+    dp = new DPlayer({
+      container: player,
+      video: {
+        quality: vid.file.map(function (v) {
+          return {
+            name: v.qual,
+            url: withKey(['mov', req.s, req.i, v.qual]),
+          };
+        }),
+        defaultQuality: i === -1 ? vid.file.length - 1 : i,
+        pic: vid.covr || '../statics/bg2.png',
+      },
+    });
+    dp.play();
+  } else {
+    var v = h('video');
+    v.controls = true;
+    v.src = withKey([
+      'mov',
+      req.s,
+      req.i,
+      i === -1 ? vid.file[vid.file.length - 1].qual : req.vq,
+    ]);
+    player.appendChild(v);
+    v.play();
+    dp = {
+      destroy: function () {
+        player.removeChild(v);
+      },
+    };
+  }
+}
+/**
  * 播放视频
  * @param {Form} req 表单
  * @param {lxs.ILinkInfo} mov 响应
- */
+
 function handleMov(req, mov) {
   handleCls();
   if (typeof DPlayer === 'function') {
@@ -602,7 +654,7 @@ function handleMov(req, mov) {
       },
     };
   }
-}
+}*/
 /**
  * 直接显示
  * @param {*} res 响应
@@ -696,7 +748,7 @@ layui.use(function () {
       // ID 提取 [#>_<]!!!
       parseId(field);
     } catch (err) {
-      layer.msg(err);
+      layer.msg(String(err));
       return;
     }
     var fp = [field.m, field.s, field.i, ''];
@@ -714,9 +766,13 @@ layui.use(function () {
         };
         break;
       case 'mov':
-        fp[3] = field.vq;
-        cb = function (/** @type {lxs.Resp<lxs.ILinkInfo>} */ mov) {
-          handleMov(field, mov.data);
+        fp[0] = 'vid';
+        // fp[3] = field.vq;
+        // cb = function (/** @type {lxs.Resp<lxs.ILinkInfo>} */ mov) {
+        //   handleMov(field, mov.data);
+        // };
+        cb = function (/** @type {lxs.Resp<lxs.IMovieInfo>} */ vid) {
+          handleVid(field, vid.data);
         };
         break;
       case 'mid':

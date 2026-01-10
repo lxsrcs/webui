@@ -10,6 +10,9 @@ var lxspls = (function () {
     tab_meta = 'pls_meta',
     tab_data = 'pls_data',
     tab_sort = 'pls_sort';
+  var // 常量
+    /**@type {IDBTransactionMode} */ RO = 'readonly',
+    /**@type {IDBTransactionMode} */ RW = 'readwrite';
 
   log(head, 'LX-Source Playlist Driver v251220 (r260102)');
 
@@ -187,7 +190,7 @@ var lxspls = (function () {
     }
     if (db) {
       // IndexedDB
-      var tx = db.transaction([tab_meta, tab_sort], 'readonly');
+      var tx = db.transaction([tab_meta, tab_sort], RO);
 
       var meta = tx.objectStore(tab_meta);
       var sort = tx.objectStore(tab_sort);
@@ -268,7 +271,7 @@ var lxspls = (function () {
    */
   function getData(i, cb) {
     if (db) {
-      var tx = db.transaction([tab_data, tab_sort], 'readonly');
+      var tx = db.transaction([tab_data, tab_sort], RO);
 
       var data = tx.objectStore(tab_data);
       var sort = tx.objectStore(tab_sort);
@@ -339,19 +342,14 @@ var lxspls = (function () {
       tmpl.push(
         '<div class="layui-col-sm6 layui-col-md4"><div class="layui-panel" data-id="',
       );
-      var c =
-        m &&
-        m.ref &&
-        m.ref.some(function (v) {
-          return v === l.i;
-        });
+      var c = m && m.ref && m.ref.includes(/**@type {number} */ (l.i));
       if (c) tmpl.push('#');
       tmpl.push(
         String(i),
         '"><span class="layui-font-',
         c ? 'gray' : 'black',
         '">',
-        l.name,
+        layui.util.escape(l.name),
         '</span></div></div>',
       );
     }
@@ -359,6 +357,35 @@ var lxspls = (function () {
       '<div class="layui-col-sm6 layui-col-md4"><div class="layui-panel"><span class="layui-font-red">新建列表</span></div></div></div></div>',
     );
     $('#' + id).html(tmpl.join(''));
+  }
+  /**
+   * 渲染列表
+   * @param {(pls.TabMeta&{i:number})[]} list
+   * @param {pls.TabData?} m
+   * @param {Element} e
+   */
+  function rende2(list, m, e) {
+    var tmpl = [
+      '<div class="layui-fluid"><div class="layui-row layui-col-space8" style="text-align:center">',
+    ];
+    for (var i = 0; i < list.length; i++) {
+      var l = list[i];
+      var c = m && m.ref && m.ref.includes(l.i);
+      // 自增索引从 1 开始，负值表示已存在
+      tmpl.push(
+        '<div class="layui-col-sm6 layui-col-md4"><div class="layui-panel" data-id="',
+        String(c ? -l.i : l.i),
+        '"><span class="layui-font-',
+        c ? 'gray' : 'black',
+        '">',
+        layui.util.escape(l.name),
+        '</span></div></div>',
+      );
+    }
+    tmpl.push(
+      '<div class="layui-col-sm6 layui-col-md4"><div class="layui-panel"><span class="layui-font-red">新建列表</span></div></div></div></div>',
+    );
+    e.innerHTML = tmpl.join('');
   }
 
   /**
@@ -386,7 +413,7 @@ var lxspls = (function () {
   function show(mid) {
     if (db) {
       // 查询阶段只读
-      var tx = db.transaction([tab_meta, tab_data, tab_sort], 'readonly');
+      var tx = db.transaction([tab_meta, tab_data, tab_sort], RO);
 
       var meta = tx.objectStore(tab_meta);
       var data = tx.objectStore(tab_data);
@@ -493,7 +520,7 @@ var lxspls = (function () {
                     }
                     var il = /**@type {number} */ (list[i].i);
 
-                    var tx = db.transaction([tab_data, tab_sort], 'readwrite');
+                    var tx = db.transaction([tab_data, tab_sort], RW);
                     var data = tx.objectStore(tab_data);
                     var sort = tx.objectStore(tab_sort);
 
@@ -579,7 +606,7 @@ var lxspls = (function () {
       function (name, li) {
         if (name) {
           if (db) {
-            var tx = db.transaction([tab_meta, tab_sort], 'readwrite');
+            var tx = db.transaction([tab_meta, tab_sort], RW);
 
             var meta = tx.objectStore(tab_meta);
             var sort = tx.objectStore(tab_sort);
@@ -614,7 +641,7 @@ var lxspls = (function () {
       { icon: 3 },
       function (li) {
         if (db) {
-          var tx = db.transaction([tab_meta, tab_data, tab_sort], 'readwrite');
+          var tx = db.transaction([tab_meta, tab_data, tab_sort], RW);
 
           var meta = tx.objectStore(tab_meta);
           var data = tx.objectStore(tab_data);
@@ -672,7 +699,7 @@ var lxspls = (function () {
       function (name, li) {
         if (name && name !== il.name) {
           if (db) {
-            var tx = db.transaction(tab_meta, 'readwrite');
+            var tx = db.transaction(tab_meta, RW);
 
             var meta = tx.objectStore(tab_meta);
 
@@ -694,7 +721,7 @@ var lxspls = (function () {
    * @param {number} di 要删除的数据索引（非 ID）
    * @param {()=>void} cb 通常为渲染函数
    */
-  function uiDelData(mlist, mi, dlist, dindx, di, cb) {
+  function _uiDelData(mlist, mi, dlist, dindx, di, cb) {
     // log('ml', mlist, 'mi', mi, 'dl', dlist, 'dix', dindx, 'di', di);
     var il = dlist[di];
     layer.confirm(
@@ -703,7 +730,7 @@ var lxspls = (function () {
       function (li) {
         if (mi !== -1) {
           if (db) {
-            var tx = db.transaction([tab_data, tab_sort], 'readwrite');
+            var tx = db.transaction([tab_data, tab_sort], RW);
 
             var data = tx.objectStore(tab_data);
             var sort = tx.objectStore(tab_sort);
@@ -742,6 +769,222 @@ var lxspls = (function () {
       },
     );
   }
+  /**
+   * 添加数据
+   * @param {pls.TabData[]} ds
+   */
+  function uiAddData(ds) {
+    if (db) {
+      var li = layer.load(2);
+      var tx = db.transaction([tab_meta, tab_data, tab_sort], RO);
+
+      var meta = tx.objectStore(tab_meta);
+      var data = tx.objectStore(tab_data);
+      var sort = tx.objectStore(tab_sort);
+
+      // 检索已有数据
+      var didx = data.index(idx);
+      ds.forEach(function (d, i) {
+        var d = ds[i];
+        // 按索引查询数据
+        function byIdx() {
+          var r1 = didx.get([d.m, d.s]);
+          r1.onsuccess = function () {
+            // TODO: 智能补全
+            if (r1.result) ds[i] = r1.result;
+          };
+        }
+        if (d.i) {
+          // 验证 Key 是否存在
+          var r0 = data.getKey(d.i);
+          r0.onsuccess = function () {
+            if (!r0.result) {
+              d.i = void 0;
+              byIdx();
+            }
+          };
+        } else byIdx();
+      });
+      // 列出播放列表
+      var r2 = meta.getAll();
+      // 获取列表顺序
+      var r3 = sort.get(0);
+
+      tx.oncomplete = function () {
+        layer.close(li);
+        // 列表排序
+        var /**@type {(pls.TabMeta&{i:number})[]} */ list = r2.result || [];
+        var /**@type {pls.TabSort} */ indx = r3.result || [];
+        sortList(list, indx);
+
+        // 弹窗提示
+        layer.open({
+          type: 1,
+          title:
+            '添加 <span class="layui-font-blue">' +
+            (ds.length === 1
+              ? layui.util.escape(ds[0].name)
+              : '已选的 ' + String(ds.length) + ' 首歌曲') +
+            '</span> 到...',
+          area: ['420px', '240px'],
+          success: function (lo, li) {
+            if (innerWidth < 768) layer.full(li);
+            // 获取 layui-layer-content 元素
+            var lc = lo[0].children[1];
+            // log(lc, ds);
+
+            // 更新/渲染视图
+            function update() {
+              rende2(list, ds.length === 1 ? ds[0] : null, lc);
+            }
+            update();
+
+            $(lc).on('click', '.layui-panel', function () {
+              var did = $(this).attr('data-id');
+              // log(head, 'debug:', '', k);
+
+              if (did !== void 0) {
+                var k = Number(did);
+                if (!isFinite(k)) {
+                  layer.msg('数据解析异常');
+                  return;
+                }
+                if (k < 0) {
+                  layer.msg('数据已存在');
+                  return;
+                }
+
+                if (db) {
+                  // 添加/过滤列表引用
+                  var /**@type {pls.TabData[]} */ df = [];
+                  for (var i = 0; i < ds.length; i++) {
+                    var d = ds[i];
+                    // 排除已存在数据
+                    if (!d.ref.includes(k)) {
+                      d.ref.push(k);
+                      df.push(d);
+                    }
+                  }
+                  if (df.length === 0) {
+                    layer.msg('无可添加数据');
+                    return;
+                  }
+
+                  var l2 = layer.load(2);
+                  var tx = db.transaction([tab_data, tab_sort], RW);
+
+                  var data = tx.objectStore(tab_data);
+                  var sort = tx.objectStore(tab_sort);
+
+                  // WaitGroup 手动计数
+                  var pending = df.length;
+
+                  function final() {
+                    // 获取列表索引
+                    var r2 = sort.get(k);
+                    r2.onsuccess = function () {
+                      // 添加列表索引
+                      var /**@type {pls.TabSort} */ indx = r2.result || [];
+                      indx.unshift.apply(
+                        indx,
+                        df.map(function (d) {
+                          return d.i;
+                        }),
+                      );
+
+                      sort.put(indx, k); // 记得回写
+                    };
+                  }
+
+                  // 添加到数据库
+                  df.forEach(function (d) {
+                    var r1 = data.put(d);
+                    r1.onsuccess = function () {
+                      d.i = /**@type {number} */ (r1.result);
+
+                      if (--pending === 0) final();
+                    };
+                  });
+
+                  uiBind(tx, li, function () {
+                    layer.close(l2);
+                  });
+                } else errImpl();
+              } else uiNewList(list, indx, update);
+            });
+          },
+        });
+      };
+      withErr(tx);
+    } else errImpl();
+  }
+  /**
+   * 删除数据
+   * @param {pls.TabData[]} ds 请确保所有传入数据包含 i 字段
+   * @param {number} k 所在列表 Key
+   * @param {()=>void} [cb] 完成回调
+   */
+  function uiDelData(ds, k, cb) {
+    layer.confirm(
+      '确认移除 <span class="layui-font-blue">' +
+        (ds.length === 1
+          ? layui.util.escape(ds[0].name)
+          : '已选的 ' + String(ds.length) + ' 首歌曲') +
+        '</span> 吗？',
+      { icon: 3 },
+      function (li) {
+        if (db) {
+          var l2 = layer.load(2);
+          var tx = db.transaction([tab_data, tab_sort], RW);
+
+          var data = tx.objectStore(tab_data);
+          var sort = tx.objectStore(tab_sort);
+
+          // 更新列表引用
+          ds.forEach(function (d) {
+            if (!d.i) return;
+            // 解除列表引用
+            var i = d.ref.indexOf(k);
+            if (i !== -1) {
+              d.ref.splice(i, 1);
+
+              // 清除无引用数据
+              if (d.ref.length === 0) data.delete(d.i);
+              else data.put(d); // 记得回写
+            }
+          });
+
+          // 获取列表索引
+          var r2 = sort.get(k);
+          r2.onsuccess = function () {
+            // 删除列表索引
+            var /**@type {pls.TabSort} */ indx = r2.result || [];
+            var ids = ds
+              .map(function (d) {
+                return indx.indexOf(/**@type {number} */ (d.i));
+              })
+              .filter(function (i) {
+                return i !== -1;
+              })
+              .sort(function (a, b) {
+                return b - a;
+              });
+            if (ids.length === 0) return;
+            for (var i = 0; i < ids.length; i++) {
+              indx.splice(ids[i], 1); // 倒序删除
+            }
+
+            sort.put(indx, k); // 记得回写
+          };
+
+          uiBind(tx, li, function () {
+            layer.close(l2);
+            if (cb) cb();
+          });
+        } else errImpl();
+      },
+    );
+  }
 
   return {
     // Getter
@@ -764,5 +1007,6 @@ var lxspls = (function () {
     uiDelList,
     uiRenList,
     uiDelData,
+    uiAddData,
   };
 })();

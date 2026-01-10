@@ -9,7 +9,7 @@ APlayer 移动端吸底歌词样式 v251115
 */
 
 /* 移动端 */
-@media screen and (max-width: 768px) {
+@media screen {
   /* 歌词吸底 */
   .aplayer .aplayer-lrc {
     display: block;
