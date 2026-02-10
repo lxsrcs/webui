@@ -3,13 +3,17 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <meta name="renderer" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LX Source API</title>
+  <meta name="description" content="LX-Source 数据统计">
+  <meta name="keywords" content="lx-source,lxsrcs,lx-music,洛雪音乐">
 </head>
 
 <body>
-  <h1 onclick="location.href='outer/'">LX Source API</h1>
+  <!-- 在 iframe (WebUI) 中不跳转 -->
+  <h1 onclick="if(self===top)location.href='outer/'">LX Source API</h1>
   当你看到这个页面时,服务已经成功跑起来了~
   <h2>示例:</h2>
   <script>
@@ -32,12 +36,9 @@
     function l(s, q) {
       window.open(["outer/#/url", s, pls[s].v[pls[s].i++ % pls[s].v.length], q].join("/"));
     };
-    function script() {
-      open(base + 'api/v0/lx-script.js?raw');
-    }
   </script>
   <ul>
-    <li>0. <a onclick="script()">获取源脚本</a></li>
+    <li>0. <a id="s">获取源脚本</a></li>
     <li>1. <a onclick="l('wy','320k')">WY小芸源</a></li>
     <li>2. <a onclick="l('mg','320k')">MG小蜜源</a></li>
     <li>3. <a onclick="l('kw','320k')">KW小蜗源</a></li>
@@ -70,6 +71,8 @@
   <script src="conf.js"></script>
   <script>
     var base = (typeof api === 'string' && api) || '';
+    document.getElementById('s').href = base + 'api/v0/lx-script.js?raw';
+
     var xhr = new XMLHttpRequest();
     xhr.open("GET", base + "api/v0/", true);
     xhr.onreadystatechange = function () {

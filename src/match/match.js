@@ -1,6 +1,7 @@
 // @ts-nocheck
 log('# LX-Source Audio Match v250927');
 var base = ((typeof api === 'string' && api) || '../') + 'api/v1/test/match?';
+if (!navigator.clipboard) layer.alert('当前处于非安全环境，无法启用麦克风！', { icon: 2 });
 
 const duration = 3;
 
@@ -32,7 +33,7 @@ function RecorderCallback(channelL) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => {
       controller.abort(); // 取消请求
-    }, 3e3);
+    }, 1e4); // 10s
     var opt = { signal: controller.signal };
     var key = localStorage.getItem(skey);
     if (key) opt.headers = { 'X-Request-Key': key };
@@ -185,7 +186,7 @@ function InitAudio() {
       logs.write('[rec.js] 音频上下文启动成功');
       logs.write('[rec.js] 初始化成功，再次点击进行识曲');
     }
-  } catch {
+  } catch (_) {
     logs.write('[rec.js] 无法启动音频上下文');
   }
 }

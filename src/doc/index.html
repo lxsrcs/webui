@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>LX-Source ApiDoc</title>
+    <meta name="description" content="LX-Source 接口文档" />
+    <meta name="keywords" content="lx-source,lxsrcs,lx-music,洛雪音乐" />
+    <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
+    <link rel="stylesheet" href="doc.css" />
+  </head>
+  <body class="layui-bg-gray">
+    <div class="layui-container">
+      <div class="layui-text" style="margin-top: 10px">
+        <div style="text-align: center">
+          <h1>
+            <span class="layui-font-green">LX-Source </span>
+            <span class="layui-font-blue"><i>Next</i></span>
+          </h1>
+          <h2 class="layui-font-red">接口文档</h2>
+          <h3 class="layui-font-black">Ver 1.1.16 (260124)</h3>
+        </div>
+        <hr />
+        <!-- 注：斜杠 id 兼容 webui hash router -->
+        <div class="lxd layui-font-blue">
+          <h2 id="/in"><a href="#/in">简介</a></h2>
+          <p class="layui-font-black">✨ 新一代 LX Music 自定义解析源的 Golang 实现 ✨</p>
+          <p class="layui-font-red">
+            低调使用，<u>切勿大肆宣传</u>！！！传的越多，凉的越快，多少同类项目已经因<span
+              class="layui-font-green"
+              >绿尸寒警告</span
+            >而被迫下架。
+          </p>
+          <p>
+            免责声明：仅供交流学习使用，请勿倒卖、商用，继续使用此项目代表同意此声明，在明知违法的情况下造成一切后果由用户自行承担。
+          </p>
+          <p>
+            尊重作者，请勿修改脚本信息后套壳倒卖。<span style="color: #fafafa"
+              >倒卖狗、乱宣传者不得好死。</span
+            >
+          </p>
+          <!-- <p class="layui-font-red">以下信息仅适用于演示站，自建一般会由运营者自定义：</p>
+          <p>
+            可用来源：<code class="layui-font-green">wy</code> /
+            <code class="layui-font-green">kw</code> /
+            <code class="layui-font-green">kg</code>（海外节点版权受限）
+          </p>
+          <p>
+            速率限制：前期用户较少，限制较宽松，为 <code>(120,15)/30</code>，即 30 秒内总共允许 120
+            次请求，单 IP 允许 15 次请求，基本够用了吧。
+          </p> -->
+          <div style="text-align: right">—— Zxwy 2026/01/26</div>
+        </div>
+
+        <div class="lxd">
+          <h2 class="layui-font-blue" id="/mu"><a href="#/mu">目录</a></h2>
+          <p class="layui-font-red">
+            注意：当前处于内测阶段，内容并不完善，仅供交流参考，不代表最终品质。
+          </p>
+          <div>
+            <h3 class="layui-font-blue">
+              <a href="#/v0">V0 <u class="layui-font-green">旧版接口</u></a>
+            </h3>
+            <p>完全兼容旧版格式的接口</p>
+            <h3 class="layui-font-blue">
+              <a href="#/v1">V1 <u class="layui-font-green">新版接口</u></a>
+            </h3>
+            <p>新增功能在这里</p>
+          </div>
+        </div>
+
+        <div class="lxd">
+          <h2 class="layui-font-blue" id="/co"><a href="#/co">通用</a></h2>
+          <p class="layui-font-black">本程序 API 接口按版本控制：</p>
+          <div class="layui-font-black">
+            <p>
+              目前
+              <code>v0</code>
+              版本已冻结，即不会新增方法，但仍可能会按需添加或修改字段，保证参数兼容性。
+            </p>
+            <p>
+              <code>v1</code> 版本仍在开发中，<code>/test/</code>
+              路径下为测试接口，不保证稳定性，其余接口可保证基本稳定。
+            </p>
+            <p>
+              接口遵循 RESTful 风格，如无特殊要求，均为
+              <code>GET</code> 请求，并以 json 格式响应。
+            </p>
+          </div>
+
+          <div>
+            <h3 class="layui-font-blue">定义 <i class="layui-font-green">Definition</i></h3>
+            <div>
+              <b>
+                <code
+                  >http(s)://<code class="layui-font-black">{addr}</code>/api/<code
+                    class="layui-font-black"
+                    >{ver}</code
+                  >/<code class="layui-font-black">{*path}</code></code
+                >
+                <p><code class="layui-font-black">addr</code>：接口地址</p>
+                <p>
+                  <code class="layui-font-black">ver</code>：接口版本 <code>v0</code> /
+                  <code>v1</code>
+                </p>
+                <p><code class="layui-font-black">path</code>：接口路径，见下方各版本定义</p>
+              </b>
+            </div>
+
+            <h3 class="layui-font-blue">结构 <i class="layui-font-green">Structure</i></h3>
+            <b>
+              <div>
+                <pre><code>{
+  <span>状态码</span>
+  <span>目前仍未统一，同时包含两种规范（<del>混用</del>）即</span>
+  <span>原 <a href="https://github.com/ZxwyWebSite/lx-source/blob/9155f341051d2570e06bf9acaa38476705a3bc4d/src/middleware/resp/resp.go#L22" target="_blank" rel="noopener noreferrer">LX-Source</a> / <a href="https://github.com/MeoProject/lx-music-api-server/tree/v2.0.0?tab=readme-ov-file#%E8%BF%94%E5%9B%9E%E7%A0%81%E8%AF%B4%E6%98%8E" target="_blank" rel="noopener noreferrer">Python 版</a> 的 enum 风格 与 <a href="https://github.com/MeoProject/lx-music-api-server/tree/v3.0.2" target="_blank" rel="noopener noreferrer">ikun 版</a> 的 http 风格</span>
+  "code": <code>int</code>,
+  <span>错误提示</span>
+  "msg": <code>string</code>,
+  <span>相应数据</span>
+  "data": <code>any</code>,
+  <span>额外信息（在兼容的基础上附加数据）</span>
+  "ext": <code>any</code>?
+}</code></pre>
+              </div>
+            </b>
+          </div>
+        </div>
+
+        <div class="lxd">
+          <h2 class="layui-font-blue" id="/v0"><a href="#/v0">V0</a></h2>
+          <p class="layui-font-black">
+            与
+            <a
+              href="https://github.com/ZxwyWebSite/lx-source?tab=readme-ov-file#%E5%8A%9F%E8%83%BD-%E6%9C%AA%E5%85%A8%E9%83%A8%E5%AE%9E%E7%8E%B0"
+              target="_blank"
+              rel="noopener noreferrer"
+              >旧版</a
+            >
+            <del>完全</del> 兼容的接口，<a
+              href="https://github.com/ZxwyWebSite/lx-source/blob/main/src/server/public/lx-custom-source.js"
+              target="_blank"
+              rel="noopener noreferrer"
+              >脚本</a
+            >
+            填写
+            <code>apiaddr='http(s)://{addr}/api/v0/'</code> 即可直接使用。
+          </p>
+          <div>
+            <h3 class="layui-font-blue">定义 <i class="layui-font-green">Definition</i></h3>
+            <div>
+              <h4 class="layui-font-black">接口地址：</h4>
+              <b>
+                <p>
+                  <code
+                    >http(s)://<code class="layui-font-black">{addr}</code>/api/v0/<code
+                      class="layui-font-black"
+                      >{method}</code
+                    >/<code class="layui-font-black">{source}</code>/<code class="layui-font-black"
+                      >{id}</code
+                    >/<code class="layui-font-black">{?quality}</code></code
+                  >
+                </p>
+                <div>
+                  <p>
+                    <code class="layui-font-black">source</code>：来源，平台二字码 <code>wy</code> /
+                    <code>mg</code> / <code>kw</code> / <code>kg</code>
+                  </p>
+                  <p><code class="layui-font-black">id</code>：资源 ID，不用多说了吧</p>
+                </div>
+              </b>
+
+              <h4 class="layui-font-black">查询参数：</h4>
+              <b>
+                <p><code class="layui-font-black">jmp</code>：链接跳转</p>
+                <div>
+                  <p>302 重定向到解析结果链接，若发生错误以 json 形式返回。</p>
+                  <p>支持 <code>url</code> / <code>mv</code> / <code>pic</code> 方式</p>
+                  <p>+<code>lrc</code>: 返回 正文+翻译?+罗马? (<code>v1.1.9+</code>)</p>
+                  <p class="layui-font-red">
+                    注：虽已设置
+                    <code class="layui-font-blue">Referrer-Policy: no-referrer</code>
+                    标头避免防盗链，但部分老旧平台可能不支持；如遇到播放错误，可在页面 head 中添加
+                    <code class="layui-font-blue"
+                      >&lt;meta name="referrer" content="no-referrer"&gt;</code
+                    >
+                    全局禁用 referrer，<u>这会破坏原有基于 referrer 的验证系统</u>，请酌情使用。
+                  </p>
+                </div>
+                <p><code class="layui-font-black">key</code>：接口密钥</p>
+                <div><p>适用于无法设置请求头的情况。（以及跳转调用）</p></div>
+              </b>
+            </div>
+
+            <h3 class="layui-font-blue">方法 <i class="layui-font-green">Method</i></h3>
+            <div>
+              <h4 class="layui-font-black">获取音乐链接：<code>url</code> / <code>link</code></h4>
+              <b>
+                <p class="layui-font-blue">
+                  音质 <i class="layui-font-green">Quality</i>：标准
+                  <code class="layui-font-purple">128k</code> / 较高
+                  <code class="layui-font-purple">192k</code> / 极高
+                  <code class="layui-font-purple">320k</code> / 无损
+                  <code class="layui-font-purple">flac</code> / 超品
+                  <code class="layui-font-purple">flac24bit,fl24,hires</code> / 高清环绕
+                  <code class="layui-font-purple">dolby,atmos</code> / 沉浸环绕
+                  <code class="layui-font-purple">sky</code> / 超清母带
+                  <code class="layui-font-purple">master</code>
+                </p>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a
+                    class="layui-font-black"
+                    href="/api/v0/url/wy/2609419459/320k"
+                    target="_blank"
+                  ></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <pre><code>{
+  <span>播放链接，当出错时为错误音频</span>
+  "data": <code>string</code>,
+  "ext": <code>ILinkInfoBase</code>{
+    <span>实际音质，由于回落策略可能与请求音质不符</span>
+    "qual": <code>string</code>,
+    <span>链接过期绝对时间，Unix 秒级时间戳</span>
+    "expi": <code>int64</code>
+  }
+}</code></pre>
+                </div>
+              </b>
+
+              <h4 class="layui-font-black">获取视频链接：<code>mov</code> / <code>mv</code></h4>
+              <b>
+                <p class="layui-font-blue">
+                  画质 <i class="layui-font-green">Quality</i>：省流
+                  <code class="layui-font-purple">240p</code> / 流畅
+                  <code class="layui-font-purple">360p</code> / 清晰
+                  <code class="layui-font-purple">480p</code> / 高清
+                  <code class="layui-font-purple">720p</code> / 超清
+                  <code class="layui-font-purple">1080p</code>
+                </p>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a
+                    class="layui-font-black"
+                    href="/api/v0/mov/wy/5397146/720p"
+                    target="_blank"
+                  ></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <pre><code>{
+  "data": <code>ILinkInfo</code>{
+    <span>实际画质，由于回落策略可能与请求画质不符</span>
+    "qual": <code>string</code>,
+    <span>链接过期绝对时间，Unix 秒级时间戳</span>
+    "expi": <code>int64</code>,
+    <span>播放链接</span>
+    "link": <code>string</code>
+  }
+}</code></pre>
+                </div>
+              </b>
+
+              <h4 class="layui-font-black">获取歌词：<code>lrc</code> / <code>lyric</code></h4>
+              <b>
+                <p class="layui-font-blue">参数 <i class="layui-font-green">Params</i>：</p>
+                <div>
+                  <p>
+                    <code class="layui-font-black">?jmp&lx(&raw)</code>：添加 新版 AnyListen
+                    标记（有 BUG 可能无法被正常解析）
+                  </p>
+                </div>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a class="layui-font-black" href="/api/v0/lrc/wy/1912598037/" target="_blank"></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <pre><code>{
+  "data": <code>ILyricInfo</code>{
+    <span>普通歌词</span>
+    "lyric": <code>string</code>,
+    <span>翻译歌词，可能为空</span>
+    "tlyric": <code>string</code>?,
+    <span>罗马音歌词，可能为空</span>
+    "rlyric": <code>string</code>?,
+    <span><a href="https://lxmusic.toside.cn/desktop/custom-source#:~:text=%27...%27%2C%20//-,lx%20%E9%80%90%E5%AD%97%E6%AD%8C%E8%AF%8D,-%EF%BC%8C%E6%B2%A1%E6%9C%89%E5%8F%AF%E4%B8%BA" target="_blank" rel="noopener noreferrer">LX 逐字歌词</a>，可能为空</span>
+    "lxlyric": <code>string</code>?
+  }
+}</code></pre>
+                </div>
+              </b>
+
+              <h4 class="layui-font-black">获取音乐信息：<code>mid</code></h4>
+              <b>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a class="layui-font-black" href="/api/v0/mid/wy/2656567752/" target="_blank"></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <pre><code>{
+  "data": <code>IMusicInfo</code>{
+    <span>音乐 ID，可能与传入参数不同</span>
+    <span>MG：songId</span>
+    <span>KG：album_audio_id（LX 为 audio_id）</span>
+    <span>TX：strMediaMid</span>
+    "id": <code>string</code>,
+    <span>音乐名称</span>
+    "name": <code>string</code>,
+    <span>音乐别名，可能为空数组 []</span>
+    "alia": <code>[]string</code>?,
+    <span>歌手信息</span>
+    "ar": <code>[]IArtistItem</code>[{
+      <span>歌手 ID，可能为空 或 "0"</span>
+      "id": <code>string</code>,
+      <span>歌手名称</span>
+      "name": <code>string</code>,
+      <span>歌手别名，可能为空数组 []</span>
+      "alia": <code>[]string</code>?
+    }],
+    <span>专辑信息</span>
+    "al": <code>IAlbumItem</code>{
+      <span>专辑 ID，可能为空 或 "0"</span>
+      "id": <code>string</code>,
+      <span>专辑名称</span>
+      "name": <code>string</code>,
+      <span>专辑别名，可能为空数组 []</span>
+      "alia": <code>[]string</code>?,
+      <span>专辑封面，此处为默认（最大）大小，建议使用 pic 接口获取缩略图</span>
+      "covr": <code>string</code>
+    },
+    <span>歌曲时长（秒）</span>
+    "dt": <code>uint32</code>,
+    <span>视频 ID，为空代表没有视频，部分平台与音乐 ID 不同，建议统一使用此处结果</span>
+    "mv": <code>string</code>,
+    <span><a href="https://developer.music.163.com/st/developer/document?docId=8e96f389dfc74fcb97af35d1597be77e#:~:text=0-,songFee,-%E5%80%BC" target="_blank" rel="noopener noreferrer">付费类型</a>（v1.1.8+）</span>
+    <span>0：免费：免费歌曲，可直接获取所有音质</span>
+    <span>1：会员：普通用户无法免费收听；会员可收听所有音质</span>
+    <span>4：数字专辑：所有用户只能在商城购买数字专辑后，才能收听</span>
+    <span>8：试听：普通用户可免费收听 128k 音质（WY 源支持到 320k）；会员可收听所有音质</span>
+    <span>16：无版权：灰色歌曲。请更换其它平台收听</span>
+    <span>32：云盘？（未正式分配）</span>
+    "fee": <code>uint32</code>,
+    <span>文件信息</span>
+    "file": <code>[]IFileInfo</code>[{
+      <span>文件质量</span>
+      "qual": <code>string</code>,
+      <span>文件大小</span>
+      "size": <code>uint64</code>?,
+      <span>已格式化的文件大小，当此项存在时 size 无法获取</span>
+      "sizs": <code>string</code>?,
+      <span>KG 源 对应音质哈希值</span>
+      <span>TX filename</span>
+      "hash": <code>string</code>?
+    }]
+  }
+}</code></pre>
+                </div>
+              </b>
+
+              <h4 class="layui-font-black">获取视频信息：<code>vid</code></h4>
+              <b>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a class="layui-font-black" href="/api/v0/vid/wy/14570462/" target="_blank"></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <pre><code>{
+  "data": <code>IMovieInfo</code>{
+    <span>视频 ID</span>
+    "id": <code>string</code>,
+    <span>视频名称</span>
+    "name": <code>string</code>,
+    <span>视频简介，可能为空</span>
+    "desc": <code>string</code>?,
+    <span>视频封面，可能为空</span>
+    "covr": <code>string</code>?,
+    <span>文件信息，同上</span>
+    "file": <code>[]IFileInfo</code>{[
+      ...
+    ]}
+  }
+}</code></pre>
+                </div>
+              </b>
+
+              <h4 class="layui-font-black">获取封面：<code>pic</code></h4>
+              <b>
+                <p class="layui-font-blue">
+                  大小 <i class="layui-font-green">Quality</i>：小
+                  <code class="layui-font-purple">s</code
+                  ><code class="layui-font-orange">(mall)</code>
+                  <i class="layui-font-red">[256px]</i> / 中 <code class="layui-font-purple">m</code
+                  ><code class="layui-font-orange">(iddle)</code>
+                  <i class="layui-font-red">[512px]</i> / 大 <code class="layui-font-purple">l</code
+                  ><code class="layui-font-orange">(arge)</code>
+                  <i class="layui-font-red">[1024px]</i> / 留空原图
+                  <code class="layui-font-purple">""</code> / 自定义
+                  <code class="layui-font-purple">{px}</code
+                  ><u class="layui-font-red">（不支持 <code>MG</code>）</u>
+                </p>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a
+                    class="layui-font-black"
+                    href="/api/v0/pic/wy/1298762936/m"
+                    target="_blank"
+                  ></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <pre><code>{
+  <span>图片链接，由于回落策略实际大小可能与请求不符（MG 源无法自定义大小）</span>
+  "data": <code>string</code>
+}</code></pre>
+                </div>
+              </b>
+            </div>
+
+            <h3 class="layui-font-blue">其它 <i class="layui-font-green">Others</i></h3>
+            <div>
+              <h4 class="layui-font-black">获取脚本：<code>script</code></h4>
+              <b>
+                <p class="layui-font-blue">参数 <i class="layui-font-green">Params</i>：</p>
+                <div>
+                  <p><code class="layui-font-black">raw</code>：下载模式</p>
+                  <div>
+                    <p>浏览器默认会以预览模式打开，此参数设置标头让浏览器下载文件。</p>
+                  </div>
+                  <p><code class="layui-font-black">key</code>：接口密钥</p>
+                  <div><p>开启接口密钥功能后，用于注入用户密钥。</p></div>
+                </div>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a class="layui-font-black" href="/api/v0/lx-script.js" target="_blank"></a>
+                  或
+                  <a
+                    class="layui-font-black"
+                    href="/api/v0/script"
+                    target="_blank"
+                    after="（v1.1.7+）"
+                  ></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <p>LX-Music 自定义源脚本文件</p>
+                </div>
+                <br />
+              </b>
+
+              <h4 class="layui-font-black">系统状态：<code>/</code></h4>
+              <b>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a class="layui-font-black" href="/api/v0/" target="_blank"></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <p>自行查看</p>
+                </div>
+                <br />
+              </b>
+            </div>
+          </div>
+        </div>
+
+        <div class="lxd">
+          <h2 class="layui-font-blue" id="/v1"><a href="#/v1">V1</a></h2>
+          <p class="layui-font-black">
+            更多功能的接口，原打算直接做在线音乐平台，但近期内应该是不可能了。
+          </p>
+          <div>
+            <h3 class="layui-font-blue">方法 <i class="layui-font-green">Method</i></h3>
+            <div>
+              <h4 class="layui-font-black">音乐搜索：<code>search</code></h4>
+              <b>
+                <p class="layui-font-blue">参数 <i class="layui-font-green">Params</i>：</p>
+                <div>
+                  <p>
+                    <code class="layui-font-black">pt</code>：<code>plat</code>
+                    平台二字码，目前仅支持
+                    <code class="layui-font-red">WY</code>、<code class="layui-font-red">KW</code>
+                  </p>
+                  <p>
+                    <code class="layui-font-black">t</code>：<code>type</code>
+                    查询类型，目前支持
+                    <code class="layui-font-red">so</code>：<code>song</code> 单曲、<code
+                      class="layui-font-red"
+                      >ly</code
+                    >：<code>lyric</code>
+                    歌词
+                  </p>
+                  <p>
+                    <code class="layui-font-black">q</code>：<code>query</code>
+                    查询内容
+                  </p>
+                  <p>
+                    <code class="layui-font-black">pg</code>：<code>page</code>
+                    分页号，从 1 开始
+                  </p>
+                  <p>
+                    <code class="layui-font-black">sz</code>：<code>size</code>
+                    返回数量，默认 10
+                  </p>
+                </div>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a
+                    class="layui-font-black"
+                    href="/api/v1/search/wy/so/MIMI"
+                    target="_blank"
+                    after="（?pg=1&sz=10）"
+                  ></a>
+                  或
+                  <a
+                    class="layui-font-black"
+                    href="/api/v1/search?pt=wy&t=so&q=洛天依"
+                    target="_blank"
+                    after="（&pg=1&sz=10）"
+                  ></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <pre><code>{
+  "data": <code>search_res</code>{
+    <span>结果<u>总数</u></span>
+    "total": <code>int</code>,
+    <span><u>当页</u>结果</span>
+    "items": <code>[]IMusicInfo</code>[{
+      ...
+      <span>歌词搜索：完整歌词</span>
+      "lyric": <code>[]string</code>?,
+      <span>附加 ID（强兼 TX）[260210]</span>
+      "m": <code>string</code>?
+    }]
+  }
+}</code></pre>
+                </div>
+              </b>
+            </div>
+
+            <h3 class="layui-font-blue">其它 <i class="layui-font-green">Others</i></h3>
+            <p>敬 请 期 待</p>
+            <!-- <p>(～￣▽￣)～📄</p>
+            <p>(～￣▽￣)～📝</p> -->
+          </div>
+        </div>
+      </div>
+      <!-- 页脚提示区 -->
+      <hr />
+      <div style="text-align: center; margin-bottom: 15px">
+        <p class="layui-font-black">© 2023-<span id="y"></span> LX-Source Project.</p>
+        <p class="layui-font-gray">仅供调试使用，请对接客户端以获得最佳体验！</p>
+      </div>
+    </div>
+    <script>
+      // 自动年份
+      document.getElementById('y').innerText = new Date().getFullYear();
+    </script>
+    <script src="../lib/layui@2.9.27/layui.js"></script>
+    <script src="../conf.js"></script>
+    <script src="doc.js"></script>
+  </body>
+</html>

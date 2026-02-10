@@ -1,11 +1,14 @@
 //# LX-Source Common Package
-var log = console.log;
-// log('LX-Source WebUI | https://github.com/lxsrcs/ui');
-log(
-  '\n %c LX-Source WebUI %c https://github.com/lxsrcs/webui \n',
-  'color:#030307;background:#5ed698;padding:5px 0',
-  'background:#fadfa3;padding:5px 0',
-);
+
+/**@type {typeof console.log} */
+var log = console.log.bind(console);
+
+log('LX-Source WebUI | https://github.com/lxsrcs/webui');
+// log(
+//   '\n %c LX-Source WebUI %c https://github.com/lxsrcs/webui \n',
+//   'color:#030307;background:#5ed698;padding:5px 0',
+//   'background:#fadfa3;padding:5px 0',
+// );
 
 // 接口配置
 var skey = 'apipass'; // 接口密钥在 localStorage 中的键
@@ -50,6 +53,18 @@ function setKey() {
 layui.layer.config({ shadeClose: true });
 
 /**
+ * 合并歌手名称
+ * @param {lxs.IArtistItem[]} ar
+ */
+function joinAr(ar) {
+  return ar
+    .map(function (a) {
+      return a.name;
+    })
+    .join('、');
+}
+
+/**
  * 在 LX Music 播放
  * @param {{s: string, i: string}} req 来源 与 ID
  * @param {lxs.IMusicInfo&{t?:string}} res 音乐详情
@@ -58,13 +73,9 @@ function showScheme(req, res) {
   // 编码 Scheme URL
   var data = {
     name: res.name,
-    singer: res.ar
-      .map(function (ar) {
-        return ar.name;
-      })
-      .join('、'),
+    singer: joinAr(res.ar),
     source: req.s,
-    songmid: res.id,
+    songmid: req.s === 'tx' ? req.i : res.id,
     img: res.al.covr,
     albumId: res.al.id,
     interval: res.t || formatTime(res.dt),
@@ -99,6 +110,10 @@ function showScheme(req, res) {
       src = 'activity.kugou.com/share/v-98650b10/?album_audio_id='; // hash 可不传
       data['hash'] = req.i;
       break;
+    case 'tx':
+      src = 'i.y.qq.com/v8/playsong.html?songmid='; // PC 端强制登录，可使用 F12 工具切换至移动端查看
+      data['strMediaMid'] = res.id;
+      break;
   }
   log('Scheme URL:', data);
   layui.layer.confirm(
@@ -106,12 +121,10 @@ function showScheme(req, res) {
     { icon: 1, title: '详情', btn: ['打开', '在 LX Music 播放', '取消'] },
     // @ts-ignore
     function () {
-      if (src) open('https://' + src + res.id);
+      if (src) open('https://' + src + data.songmid);
     },
     function () {
-      open(
-        'lxmusic://music/play?data=' + encodeURIComponent(JSON.stringify(data)),
-      );
+      open('lxmusic://music/play?data=' + encodeURIComponent(JSON.stringify(data)));
       return false;
     },
   );

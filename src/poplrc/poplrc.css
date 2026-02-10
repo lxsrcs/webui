@@ -1,0 +1,75 @@
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center; /* 水平居中 */
+  align-items: center; /* 垂直居中 */
+
+  position: relative;
+  overflow: hidden;
+}
+#bg {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  background-color: rgba(0, 0, 0, 0.7);
+
+  filter: blur(12px);
+
+  transform: scale(1.2);
+  /* pointer-events: none; */
+
+  z-index: -1;
+}
+.ie #bg::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0; /* 半透明蒙版模拟模糊 */
+  background: rgba(0, 0, 0, 0.5);
+  /* pointer-events: none; */
+}
+@font-face {
+  font-family: 'Yozai';
+  src: local('Yozai'), local('Yozai-Regular'),
+    url('../statics/Yozai-Regular.min.woff2') format('woff2');
+  font-display: swap;
+}
+#lrc {
+  color: white;
+  /* font-weight: 700; */
+  /* font-size: 22px; */
+  /* font-size: calc(24px + 1.2vw); */
+  /* 随视口宽度线性缩放 clamp(min, preferred, max) */
+  /* font-size: clamp(1.25rem, 4vw, 3rem); */
+  /* 兼容版 */
+  font-size: 1.25rem;
+  font-size: 4vw;
+
+  font-family: 'Yozai';
+  text-align: center;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+}
+#lrc > p {
+  margin: 3px;
+}
+@media (min-width: 1200px) {
+  #lrc {
+    font-size: 3rem;
+  }
+}
+@media (max-width: 500px) {
+  #lrc {
+    font-size: 1.25rem;
+  }
+}

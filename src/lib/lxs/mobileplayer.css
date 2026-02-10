@@ -1,61 +1,54 @@
 /*
-APlayer 移动端吸底歌词样式 v251115
+APlayer 吸顶歌词样式 v251115
 
 参考：https://www.cnblogs.com/mingkai2004/p/18243026
-
-移动端：歌词挪动到底部
-
-电脑端：略微扩大播放器
 */
 
-/* 移动端 */
-@media screen {
-  /* 歌词吸底 */
-  .aplayer .aplayer-lrc {
-    display: block;
-    position: fixed;
-    /* bottom: 0; */
-    left: 0;
-    right: 0;
-    margin: 0;
-    z-index: 98;
-    pointer-events: none;
-    text-shadow: -1px -1px 0 #fff;
-    /* 调整样式 */
-    top: 0;
-    padding-top: 20px;
-    height: 50px; /*40px*/
-    background-color: #f0ffffb3;
-  }
-  .aplayer .aplayer-lrc:after,
-  .aplayer .aplayer-lrc:before {
-    display: none;
-  }
+/* 歌词吸顶 */
+.aplayer .aplayer-lrc {
+  display: block;
+  position: fixed;
+  /* bottom: 0; */
+  left: 0;
+  right: 0;
+  margin: 0;
+  z-index: 98;
+  pointer-events: none;
+  text-shadow: -1px -1px 0 #fff;
+  /* 调整样式 */
+  top: 0;
+  padding-top: 20px;
+  height: 50px; /*40px*/
+  background-color: rgba(240, 255, 255, 0.7); /*#f0ffffb3 兼容 IE*/
+}
+.aplayer .aplayer-lrc:after,
+.aplayer .aplayer-lrc:before {
+  display: none;
+}
 
-  /* 默认样式 */
-  .aplayer.aplayer-withlrc .aplayer-pic {
-    height: 66px;
-    width: 66px;
-  }
-  .aplayer.aplayer-withlrc .aplayer-info {
-    margin-left: 66px;
-    height: 66px;
-    padding: 14px 7px 0 10px;
-  }
+/* 默认样式 */
+.aplayer.aplayer-withlrc .aplayer-pic {
+  height: 66px;
+  width: 66px;
+}
+.aplayer.aplayer-withlrc .aplayer-info {
+  margin-left: 66px;
+  height: 66px;
+  padding: 14px 7px 0 10px;
+}
 
-  /* 美化样式 */
-  .aplayer .aplayer-lrc p.aplayer-lrc-current {
-    /* 增加了字体大小，从12px修改为17px，以使当前行更突出 */
-    font-size: 16px;
-    /* 改变了颜色，从灰色（#666）修改为亮蓝色（#1b82f1），以高亮显示当前行 */
-    color: #1b82f1;
-  }
-  .aplayer .aplayer-lrc p {
-    /* 新增了font-weight属性，设置为700，即加粗字体，以增强普通歌词的可读性 */
-    font-weight: 700;
-    /* 调整了字体大小，从12px修改为15px，使普通歌词的字体略小于当前行，以区分 */
-    font-size: 14px;
-    /* 调整了颜色，从灰色（#666）修改为较深的灰色（#777），以区分当前和非当前歌词行 */
-    color: #777;
-  }
+/* 美化样式 */
+.aplayer .aplayer-lrc p.aplayer-lrc-current {
+  /* 增加了字体大小，从12px修改为17px，以使当前行更突出 */
+  font-size: 16px;
+  /* 改变了颜色，从灰色（#666）修改为亮蓝色（#1b82f1），以高亮显示当前行 */
+  color: #1b82f1;
+}
+.aplayer .aplayer-lrc p {
+  /* 新增了font-weight属性，设置为700，即加粗字体，以增强普通歌词的可读性 */
+  font-weight: 700;
+  /* 调整了字体大小，从12px修改为15px，使普通歌词的字体略小于当前行，以区分 */
+  font-size: 14px;
+  /* 调整了颜色，从灰色（#666）修改为较深的灰色（#777），以区分当前和非当前歌词行 */
+  color: #777;
 }

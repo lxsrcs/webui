@@ -53,10 +53,16 @@ declare namespace pls {
     i?: number;
     /**来源 Source */
     s: string;
-    /**歌曲 ID */
+    /**
+     * 歌曲 ID (解析用的 ID)
+     * @example
+     * wy/kw/tx: songId
+     * mg: copyrightId
+     * kg: hash
+     */
     m: string;
     /**时长 Interval */
-    t: string;
+    t?: string;
     /**
      * 引用
      * 列表 ID

@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Audio Match</title>
+    <meta name="description" content="LX-Source 听歌识曲">
+    <meta name="keywords" content="lx-source,lxsrcs,lx-music,洛雪音乐">
     <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
     <link rel="stylesheet" href="match.css">
@@ -19,6 +21,7 @@
       <div class="layui-card-body">
         <p class="layui-font-red">注意：此功能需要浏览器支持 WASM，部分老旧平台可能无法使用！</p>
         <p class="layui-font-red">在非 HTTPS 环境下，请通过本地搭建解决麦克风权限问题（从 127.0.0.1 访问）</p>
+        <p><a href="demo.html" target="_blank">回到旧版</a></p>
         <br>
         <audio id="audio" controls autoplay></audio>
         <canvas id="canvas"></canvas>
@@ -52,11 +55,14 @@
       </div>
     </div>
     <div style="text-align: center">
-      <p class="layui-font-black">© 2023-2025 LX-Source Project.</p>
+      <p class="layui-font-black">© 2023-<span id="y"></span> LX-Source Project.</p>
       <p class="layui-font-gray">仅供调试使用，请对接客户端以获得最佳体验！</p>
       <br />
     </div>
   </body>
+  <script>
+    document.getElementById('y').innerText = new Date().getFullYear();
+  </script>
   <script src="../lib/layui@2.9.27/layui.js"></script>
   <script src="../lib/lxs/common.js"></script>
   <script src="../conf.js"></script>

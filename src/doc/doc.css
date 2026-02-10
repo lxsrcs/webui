@@ -1,0 +1,67 @@
+/* LX-Source ApiDoc v260126 (r260201) */
+
+div.lxd {
+  /* 强制换行 */
+  /* white-space: pre-wrap; */
+  word-break: break-word;
+
+  margin-bottom: 24px;
+}
+
+div.lxd h2::before {
+  content: '# ';
+}
+div.lxd h2 {
+  margin: 0;
+  text-decoration: underline;
+  /* 另一种下划线实现
+  border-bottom: 2px solid #ddd;
+  padding-bottom: 4px; 让文字与线条有点距离 */
+}
+
+div.lxd h3::before {
+  content: '> ';
+}
+div.lxd h3::after {
+  content: '：';
+}
+
+div.lxd h4::before {
+  content: '✦ ';
+}
+
+div.lxd p::before {
+  content: '\2003\2003'; /*&emsp;全角空格*/
+}
+
+div.lxd div {
+  padding-left: 2rem;
+}
+
+/* 代码块高亮 */
+div.lxd pre code code {
+  color: #ff5722; /*layui-font-red*/
+}
+div.lxd pre code span {
+  color: #16baaa; /*layui-font-green*/
+}
+div.lxd pre code span::before {
+  content: '# ';
+}
+div.lxd pre code {
+  overflow: auto;
+  white-space: pre;
+  background-color: #f0f8ff;
+}
+
+/* 移动端 */
+@media screen and (max-width: 768px) {
+  /*div.lxd h3::before {
+    content: '\00A0> '; &nbsp;半角空格
+  }*/
+
+  /* 减小缩进距离 */
+  div.lxd div {
+    padding-left: 0.5rem;
+  }
+}

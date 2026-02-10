@@ -23,14 +23,10 @@
       out.count = res.data.total; // 解析数据长度
       out.data = res.data.items.map(function (v, i) {
         var ret = {
-          i: i + 1,
-          id: v.id,
+          // i: i + 1,
+          id: v.m || v.id,
           name: v.name,
-          ar: v.ar
-            .map(function (ar) {
-              return ar.name;
-            })
-            .join('、'),
+          ar: joinAr(v.ar),
           al: v.al.name,
           dt: formatTime(v.dt),
           raw: v,
@@ -49,8 +45,7 @@
    * @param {Layui.TableColumnOptionsForTemplet} d
    */
   function parseInfo(d) {
-    var out = [d.name];
-    out.push(parseFee(d.raw.fee));
+    var out = [layui.util.escape(d.name), parseFee(d.raw.fee)];
     if (d.raw.mv) out.push(hbadge('" lay-event="mv', '视频'));
     return out.join(' ');
   }
@@ -61,9 +56,7 @@
   function toolTmpl(d) {
     return (
       '<div class="layui-clear-space"><a class="layui-btn layui-btn-xs" lay-event="play"><i class="layui-icon layui-icon-play"></i>播放</a>' +
-      (d.lyrics
-        ? '<a class="layui-btn layui-btn-xs layui-bg-blue" lay-event="lrc">歌词</a>'
-        : '') +
+      (d.lyrics ? '<a class="layui-btn layui-btn-xs layui-bg-blue" lay-event="lrc">歌词</a>' : '') +
       '<a class="layui-btn layui-btn-xs" lay-event="show">详情</a></div>'
     );
   }
@@ -99,7 +92,13 @@
           // 表头属性
           cols: [
             [
-              { field: 'i', title: '#', width: 60, sort: true },
+              {
+                type: 'numbers',
+                field: 'i',
+                title: '#',
+                width: 56,
+                // sort: true,
+              },
               { field: 'id', title: 'ID', width: 120 },
               {
                 field: 'name',

@@ -2,8 +2,12 @@
 <html lang="zh">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Music Search</title>
+    <meta name="description" content="LX-Source 音乐搜索">
+    <meta name="keywords" content="lx-source,lxsrcs,lx-music,洛雪音乐">
     <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
   </head>
@@ -24,15 +28,15 @@
                 <input type="radio" name="pt" value="wy" title="小芸 WY" checked />
                 <!-- <input type="radio" name="pt" value="mg" title="小蜜 MG" /> -->
                 <input type="radio" name="pt" value="kw" title="小蜗 KW" />
-                <!-- <input type="radio" name="pt" value="kg" title="小枸 KG" />
+                <!-- <input type="radio" name="pt" value="kg" title="小枸 KG" /> -->
                 <input type="radio" name="pt" value="tx" title="小秋 TX" />
-                <input type="radio" name="s" value="lx" title="小洛 LX" /> -->
+                <!-- <input type="radio" name="s" value="lx" title="小洛 LX" /> -->
               </div>
             </div>
             <div class="layui-form-item">
               <label class="layui-form-label">音乐</label>
               <div class="layui-input-block">
-                <input type="text" name="q" lay-verify="required" autocomplete="off" class="layui-input" />
+                <input type="text" name="q" lay-verify="required" autocomplete="off" class="layui-input" placeholder="搜我所想~~" />
               </div>
             </div>
             <div class="layui-form-item">
@@ -71,12 +75,15 @@
         </div>
       </div>
       <div style="text-align: center">
-        <p class="layui-font-black">© 2023-2025 LX-Source Project.</p>
+        <p class="layui-font-black">© 2023-<span id="y"></span> LX-Source Project.</p>
         <p class="layui-font-gray">仅供调试使用，请对接客户端以获得最佳体验！</p>
         <br />
       </div>
     </div>
   </body>
+  <script>
+    document.getElementById('y').innerText = new Date().getFullYear();
+  </script>
   <script src="../lib/lxs/polyfill.js"></script>
   <script src="../lib/layui@2.9.27/layui.js"></script>
   <script src="../lib/lxs/common.js"></script>

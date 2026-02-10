@@ -45,7 +45,13 @@ declare namespace lxs {
 
   /**音乐详情 */
   type IMusicInfo = {
-    /**音乐 ID */
+    /**
+     * 音乐 ID (另外一种 ID)
+     * @example
+     * MG：songId
+     * KG：album_audio_id（LX 为 audio_id）
+     * TX：strMediaMid
+     */
     id: string;
     /**音乐名称 */
     name: string;
@@ -72,6 +78,9 @@ declare namespace lxs {
   type IMusicInfoLrc = IMusicInfo & {
     /**歌词结果（当前行带有\<b\>标签） */
     lyrics: string[]?;
+
+    /**附加 ID（强兼）[260210] */
+    m?: string;
   };
 
   /**付费类型 */
