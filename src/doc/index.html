@@ -9,19 +9,18 @@
     <meta name="keywords" content="lx-source,lxsrcs,lx-music,洛雪音乐" />
     <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
+    <link rel="stylesheet" href="../lib/layui-theme-dark/layui-theme-dark-selector.css" />
     <link rel="stylesheet" href="doc.css" />
+    <script src="../lib/layui-theme-dark/auto.js"></script>
   </head>
-  <body class="layui-bg-gray">
+  <body>
     <div class="layui-container">
-      <div class="layui-text" style="margin-top: 10px">
-        <div style="text-align: center">
-          <h1>
-            <span class="layui-font-green">LX-Source </span>
-            <span class="layui-font-blue"><i>Next</i></span>
-          </h1>
-          <h2 class="layui-font-red">接口文档</h2>
-          <h3 class="layui-font-black">Ver 1.1.16 (260124)</h3>
-        </div>
+      <div style="text-align: center">
+        <h1 style="font-size: 36px"><span class="layui-font-green">LX-Source</span> <i class="layui-font-blue">Next</i></h1>
+        <h2 class="layui-font-red" style="font-size: 24px">接口文档</h2>
+        <h3 class="layui-font-black" style="margin-top: 10px">Ver 1.1.17 (260614)</h3>
+      </div>
+      <div class="layui-text">
         <hr />
         <!-- 注：斜杠 id 兼容 webui hash router -->
         <div class="lxd layui-font-blue">
@@ -37,7 +36,7 @@
             免责声明：仅供交流学习使用，请勿倒卖、商用，继续使用此项目代表同意此声明，在明知违法的情况下造成一切后果由用户自行承担。
           </p>
           <p>
-            尊重作者，请勿修改脚本信息后套壳倒卖。<span style="color: #fafafa"
+            尊重作者，请勿修改脚本信息后套壳倒卖。<span class="hidden"
               >倒卖狗、乱宣传者不得好死。</span
             >
           </p>
@@ -180,9 +179,10 @@
                   <p>支持 <code>url</code> / <code>mv</code> / <code>pic</code> 方式</p>
                   <p>+<code>lrc</code>: 返回 正文+翻译?+罗马? (<code>v1.1.9+</code>)</p>
                   <p class="layui-font-red">
-                    注：虽已设置
+                    注意：虽已设置
                     <code class="layui-font-blue">Referrer-Policy: no-referrer</code>
-                    标头避免防盗链，但部分老旧平台可能不支持；如遇到播放错误，可在页面 head 中添加
+                    标头避免触发防盗链，但部分老旧平台可能不支持；如遇到播放错误，可在页面 head
+                    中添加
                     <code class="layui-font-blue"
                       >&lt;meta name="referrer" content="no-referrer"&gt;</code
                     >
@@ -190,7 +190,9 @@
                   </p>
                 </div>
                 <p><code class="layui-font-black">key</code>：接口密钥</p>
-                <div><p>适用于无法设置请求头的情况。（以及跳转调用）</p></div>
+                <div>
+                  <p>适用于无法设置请求头（<code>X-Request-Key</code>）的情况。（以及跳转调用）</p>
+                </div>
               </b>
             </div>
 
@@ -198,6 +200,10 @@
             <div>
               <h4 class="layui-font-black">获取音乐链接：<code>url</code> / <code>link</code></h4>
               <b>
+                <p class="layui-font-red">
+                  注意：已知 kg 源使用非默认 android 平台获取的链接不支持 https
+                  访问，在前端可能出现播放问题。
+                </p>
                 <p class="layui-font-blue">
                   音质 <i class="layui-font-green">Quality</i>：标准
                   <code class="layui-font-purple">128k</code> / 较高
@@ -403,7 +409,9 @@
                   <i class="layui-font-red">[1024px]</i> / 留空原图
                   <code class="layui-font-purple">""</code> / 自定义
                   <code class="layui-font-purple">{px}</code
-                  ><u class="layui-font-red">（不支持 <code>MG</code>）</u>
+                  ><u class="layui-font-red"
+                    >（<code>MG</code> 源不支持，<code>TX</code> 源仅可选 150, 300, 500, 800）</u
+                  >
                 </p>
                 <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
                 <div>
@@ -538,6 +546,61 @@
       "lyric": <code>[]string</code>?,
       <span>附加 ID（强兼 TX）[260210]</span>
       "m": <code>string</code>?
+    }]
+  }
+}</code></pre>
+                </div>
+              </b>
+
+              <h4 class="layui-font-black">播放列表：<code>plist (v1.1.17+)</code></h4>
+              <b>
+                <p class="layui-font-blue">参数 <i class="layui-font-green">Params</i>：</p>
+                <div>
+                  <p>
+                    <code class="layui-font-black">pt</code>：<code>plat</code>
+                    平台二字码，目前仅支持
+                    <code class="layui-font-red">WY</code>
+                  </p>
+                  <p>
+                    <code class="layui-font-black">t</code>：<code>type</code>
+                    查询类型，目前支持
+                    <code class="layui-font-red">pl</code>：<code>playlist</code> 歌单、<code
+                      class="layui-font-red"
+                      >al</code
+                    >：<code>album</code>
+                    专辑
+                  </p>
+                  <p><code class="layui-font-black">q</code>：列表 ID</p>
+                </div>
+                <p class="layui-font-blue">请求 <i class="layui-font-green">Request</i>：</p>
+                <div>
+                  <a
+                    class="layui-font-black"
+                    href="/api/v1/plist/wy/pl/12562574440"
+                    target="_blank"
+                  ></a>
+                  或
+                  <a
+                    class="layui-font-black"
+                    href="/api/v1/plist?pt=wy&t=al&q=74829483"
+                    target="_blank"
+                  ></a>
+                </div>
+                <p class="layui-font-blue">返回 <i class="layui-font-green">Response</i>：</p>
+                <div>
+                  <pre><code>{
+  "data": <code>IListInfo[IMusicInfo]</code>{
+    <span>列表 ID</span>
+    "id": <code>string</code>,
+    <span>列表名称</span>
+    "name": <code>string</code>,
+    <span>列表简介</span>
+    "desc": <code>string</code>,
+    <span>列表封面</span>
+    "covr": <code>string</code>,
+    <span>列表内容</span>
+    "item": <code>[]IMusicInfo</code>[{
+      ...
     }]
   }
 }</code></pre>

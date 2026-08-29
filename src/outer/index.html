@@ -13,14 +13,16 @@
     <link rel="stylesheet" href="../lib/aplayer@1.10.1/APlayer.min.css" />
     <link rel="stylesheet" href="../lib/lxs/mobileplayer.css">
     <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
+    <link rel="stylesheet" href="../lib/layui-theme-dark/layui-theme-dark-selector.css">
+    <script src="../lib/layui-theme-dark/auto.js"></script>
   </head>
   <!-- Player -->
   <body>
     <div class="layui-container">
       <div style="text-align: center">
-        <b class="layui-font-green" style="font-size: 3rem">LX-Source <i>Next</i></b>
-        <p class="layui-font-black" style="font-size: 1.5rem">多功能音乐解析系统</p>
-        <p class="layui-font-gray">Ver 250819</p>
+        <b style="font-size: 36px"><span class="layui-font-green">LX-Source</span> <i class="layui-font-blue">Next</i></b>
+        <p class="layui-font-black" style="font-size: 24px">多功能音乐解析系统</p>
+        <p class="layui-font-gray" style="margin-bottom: 6px">Ver 250819</p>
       </div>
       <!-- 音乐解析 -->
       <div class="layui-card layui-panel">
@@ -46,6 +48,7 @@
                 <input type="radio" name="s" value="kw" title="小蜗 KW" />
                 <input type="radio" name="s" value="kg" title="小枸 KG" />
                 <input type="radio" name="s" value="tx" title="小秋 TX" />
+                <input type="radio" name="s" value="bi" title="小哔 BI" />
                 <!-- <input type="radio" name="s" value="lx" title="小洛 LX" /> -->
               </div>
             </div>
@@ -120,6 +123,7 @@
     <script src="../conf.js"></script>
     <script src="outer.js"></script>
     <!-- 调整加载顺序 -->
+    <script src="../lib/lxs/msbind.js"></script>
     <script src="../poplrc/poplrc.js"></script>
     <script src="../lib/aplayer@1.10.1/APlayer.min.js"></script>
     <script src="../lib/dplayer@1.27.1/DPlayer.min.js"></script>

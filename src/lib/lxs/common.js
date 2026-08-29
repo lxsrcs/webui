@@ -3,7 +3,7 @@
 /**@type {typeof console.log} */
 var log = console.log.bind(console);
 
-log('LX-Source WebUI | https://github.com/lxsrcs/webui');
+log('[common] LX-Source WebUI | https://github.com/lxsrcs/webui');
 // log(
 //   '\n %c LX-Source WebUI %c https://github.com/lxsrcs/webui \n',
 //   'color:#030307;background:#5ed698;padding:5px 0',
@@ -113,6 +113,9 @@ function showScheme(req, res) {
     case 'tx':
       src = 'i.y.qq.com/v8/playsong.html?songmid='; // PC 端强制登录，可使用 F12 工具切换至移动端查看
       data['strMediaMid'] = res.id;
+      break;
+    case 'bi':
+      src = 'www.bilibili.com/video/'; // 移动端流氓跳转客户端
       break;
   }
   log('Scheme URL:', data);

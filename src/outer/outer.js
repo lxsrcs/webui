@@ -1,6 +1,6 @@
 // Copyright © 2023-2025 LX-Source Project.
 layui.use(function () {
-  log('# LX-Source Outer Player v250828 (r260203)');
+  log('# LX-Source Outer Player v250828 (r260523)');
 
   // 接口配置
   var base = ((typeof api === 'string' && api) || '../') + 'api/v0/'; // 新版接口尚未固定，目前使用兼容接口
@@ -21,6 +21,8 @@ layui.use(function () {
     mSizeM = '512x512',
     mSizeL = '1024x1024',
     _mType = 'image/jpg';
+
+  var /**@type {(()=>void)|undefined} */ cleanUp;
 
   /**解析歌词时间戳和文本 */
   function lrctrim(lyrics) {
@@ -216,6 +218,10 @@ layui.use(function () {
 
   /**清理播放器 */
   function handleCls() {
+    if (cleanUp) {
+      cleanUp();
+      cleanUp = void 0;
+    }
     if (ap) {
       ap.destroy();
       ap = null;
@@ -225,10 +231,9 @@ layui.use(function () {
       dp = null;
     }
     poplrc.init();
-    // if (pl && !pl.closed) pl.bind();
-    info.innerHTML = '';
+    // 清除 Class 残留，避免 CSS 冲突
+    player.className = info.innerHTML = '';
     // 重置页面参数
-    if (navigator.mediaSession) navigator.mediaSession.metadata = null;
     document.title = title;
   }
 
@@ -260,7 +265,7 @@ layui.use(function () {
       handleMsg(lrc);
     };
     info.appendChild(sp);
-    info.appendChild(document.createTextNode('提示：双击歌词内容完整复制'));
+    info.appendChild(document.createTextNode(' 提示：双击歌词内容完整复制'));
     // https://layui.dev/docs/2/tab/#default
     var tab = h('div');
     tab.className = 'layui-tab';
@@ -394,8 +399,6 @@ layui.use(function () {
    * @param {HTMLElement} el
    */
   function selectElement(el) {
-    layer.msg('当前环境不支持，请手动复制');
-
     var selection = window.getSelection();
     if (selection) {
       selection.removeAllRanges(); // 清空已有选择
@@ -403,7 +406,18 @@ layui.use(function () {
       var range = document.createRange();
       range.selectNodeContents(el); // 只选中该元素内容
       selection.addRange(range);
+
+      // 降级复制
+      if (document.execCommand('copy')) {
+        selection.removeAllRanges();
+        _copyDone();
+      } else {
+        layer.msg('当前环境不支持，请手动复制');
+      }
     }
+  }
+  function _copyDone() {
+    layer.msg('内容已复制到剪贴板');
   }
   /**
    * 复制回调
@@ -416,9 +430,7 @@ layui.use(function () {
       if (navigator.clipboard) {
         navigator.clipboard
           .writeText(data || el.innerText)
-          .then(function () {
-            layer.msg('内容已复制到剪贴板');
-          })
+          .then(_copyDone)
           .catch(function () {
             selectElement(el);
           });
@@ -457,8 +469,20 @@ layui.use(function () {
       layer.msg('当前歌曲不支持获取');
       return;
     }
+    var fq = ''; // 回落音质
+    for (var i = 0; i < mid.file.length; i++) {
+      var q = mid.file[i].qual;
+      switch (q) {
+        case '128k':
+        case '192k':
+        case '320k':
+        case req.uq:
+          fq = q;
+      }
+      if (q === req.uq) break;
+    }
     var index = layer.load(0),
-      r1 = request([mUrl, req.s, req.i, req.uq], null),
+      r1 = request([mUrl, req.s, req.i, fq], null),
       r2 = request([mLrc, req.s, req.i, '']);
     $.when(r1, r2).always(function () {
       layer.close(index);
@@ -488,8 +512,10 @@ layui.use(function () {
         a.href = URL.createObjectURL(blob);
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(a.href);
+        setTimeout(function () {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(a.href);
+        }, 1e3);
       };
 
       var withKey = newWithKey(),
@@ -536,7 +562,7 @@ layui.use(function () {
           '链接',
           ha('点击跳转', url.data),
           ' ',
-          ha('封面', withKey([mPic, req.s, req.i, ''])),
+          ha('封面', mid.al.covr),
           ' ',
           ha('歌词', withKey([mLrc, req.s, req.i, ''])),
           ' ',
@@ -577,17 +603,14 @@ layui.use(function () {
           },
         ],
       });
-      // var lec = document.getElementsByClassName("aplayer-lrc-contents")[0];
-      // lec.innerHTML = lec.innerHTML.replace(/ \(\u7FFB\u8BD1\uFF1A/g, "<br>(");
-      var au = ap.audio;
-      // if (pl && !pl.closed) bind();
+      var /**@type {HTMLAudioElement} */ au = ap.audio;
       poplrc.load(au, lrc.data, covm);
 
       ap.play();
 
       // 状态显示
-      if (navigator.mediaSession) {
-        navigator.mediaSession.metadata = new MediaMetadata({
+      cleanUp = msbind(
+        {
           title: mid.name,
           artist: ar,
           album: mid.al.name,
@@ -608,36 +631,9 @@ layui.use(function () {
               type: _mType,
             },
           ],
-        });
-        // var au = /**@type {HTMLAudioElement} */ (ap.audio);
-        // WARN: 疑似 Chrome BUG，顶栏进度条在音频暂停时仍继续前进
-        if (layui.device().mobile)
-          au.ontimeupdate = function () {
-            navigator.mediaSession.setPositionState({
-              duration: isFinite(au.duration) ? au.duration : void 0,
-              position: au.currentTime,
-              playbackRate: au.playbackRate,
-            });
-          };
-        navigator.mediaSession.setActionHandler('play', function () {
-          ap.play();
-        });
-        navigator.mediaSession.setActionHandler('pause', function () {
-          ap.pause();
-        });
-        navigator.mediaSession.setActionHandler('stop', function () {
-          ap.destroy();
-        });
-        navigator.mediaSession.setActionHandler('seekto', function (d) {
-          if (d.seekTime) {
-            if (d.fastSeek) {
-              au.fastSeek(d.seekTime);
-            } else {
-              au.currentTime = d.seekTime;
-            }
-          }
-        });
-      }
+        },
+        au,
+      );
     });
   }
   /**
@@ -651,41 +647,6 @@ layui.use(function () {
     if (vid.file.length === 0) return layer.msg('无可用文件');
 
     document.title = vid.name + ' - ' + title;
-    if (navigator.mediaSession)
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: vid.name,
-        artwork: vid.covr
-          ? req.s === 'wy'
-            ? [
-                {
-                  src: vid.covr + '?param=256y256',
-                  sizes: mSizeS,
-                  type: _mType,
-                },
-                {
-                  src: vid.covr + '?param=512y512',
-                  sizes: mSizeM,
-                  type: _mType,
-                },
-                {
-                  src: vid.covr + '?param=1024y1024',
-                  sizes: mSizeL,
-                  type: _mType,
-                },
-              ]
-            : [
-                {
-                  src: vid.covr,
-                },
-              ]
-          : [
-              {
-                src: icon,
-                sizes: mSizeS,
-                type: 'image/vnd.microsoft.icon',
-              },
-            ],
-      });
 
     var sp = h('span');
     sp.innerHTML = hbadge('gray layui-badge-rim', '原始');
@@ -697,6 +658,9 @@ layui.use(function () {
       if (vid.desc.includes('\n')) {
         var dt = h('details');
         dt.innerText = vid.desc;
+        dt.style.display = 'inline-block';
+        dt.style.verticalAlign = 'top';
+        dt.open = vid.desc.length < 100;
         var sm = h('summary');
         sm.innerText = '点击展开';
         dt.appendChild(sm);
@@ -713,13 +677,50 @@ layui.use(function () {
     writeInfo([['视频详情'], ['名称', vid.name], ['简介', desc], ['标签', sp]]);
 
     var withKey = newWithKey();
+    var isBI = req.s === 'bi';
 
     // [260205] 高质量在前（上）
-    var file = vid.file.slice().reverse();
+    var file = isBI ? vid.file : vid.file.slice().reverse();
     var i = file.findIndex(function (v) {
       return v.qual === req.vq;
     });
     if (i === -1) i = 0; // 这样直接选中首项即可
+
+    var /**@type {HTMLVideoElement} */ v;
+    var bindata = /**@type {MediaMetadataInit} */ ({
+      title: vid.name,
+      artwork: vid.covr
+        ? req.s === 'wy' || isBI // 哔哩有 Referer 限制，必须 302 跳转
+          ? [
+              {
+                src: isBI ? withKey([mPic, req.s, req.i, 's']) : vid.covr + '?param=256y256', // @256w_256h_1c
+                sizes: mSizeS,
+                type: _mType,
+              },
+              {
+                src: isBI ? withKey([mPic, req.s, req.i, 'm']) : vid.covr + '?param=512y512', // @512w_512h_1c
+                sizes: mSizeM,
+                type: _mType,
+              },
+              {
+                src: isBI ? withKey([mPic, req.s, req.i, 'l']) : vid.covr + '?param=1024y1024', // @1024w_1024h_1c
+                sizes: mSizeL,
+                type: _mType,
+              },
+            ]
+          : [
+              {
+                src: vid.covr,
+              },
+            ]
+        : [
+            {
+              src: icon,
+              sizes: mSizeS,
+              type: 'image/vnd.microsoft.icon',
+            },
+          ],
+    });
 
     if (typeof DPlayer === 'function') {
       dp = new DPlayer({
@@ -732,12 +733,20 @@ layui.use(function () {
             };
           }),
           defaultQuality: i,
-          pic: vid.covr || '../statics/bg2.png',
+          pic: vid.covr ? (isBI ? vid.covr + '@1280w_720h' : vid.covr) : '../statics/bg2.png',
         },
       });
+      // @ts-ignore 画质切换结束
+      dp.on('quality_end', function () {
+        // 小哔源切换分P 需要回到视频开头
+        if (isBI) dp.seek(0);
+        // video 元素改变，重新绑定 MediaSession
+        cleanUp = msbind(bindata, dp.video);
+      });
       dp.play();
+      v = dp.video;
     } else {
-      var v = h('video');
+      v = h('video');
       v.controls = true;
       v.src = withKey([mMov, req.s, req.i, file[i].qual]);
       v.className = 'layui-btn-fluid';
@@ -749,41 +758,8 @@ layui.use(function () {
         },
       };
     }
+    cleanUp = msbind(bindata, v);
   }
-  /**
-   * 播放视频
-   * @param {Form} req 表单
-   * @param {lxs.ILinkInfo} mov 响应
-
-  function handleMov(req, mov) {
-    handleCls();
-    if (typeof DPlayer === 'function') {
-      dp = new DPlayer({
-        container: player,
-        video: {
-          url: mov.link,
-          quality: [
-            {
-              name: req.i + '@' + mov.qual,
-              url: mov.link,
-            },
-          ],
-          defaultQuality: 0,
-          pic: '../statics/bg2.png',
-        },
-      });
-      dp.play();
-    } else {
-      var v = h('video');
-      v.src = mov.link;
-      v.play();
-      dp = {
-        destroy: function () {
-          player.innerHTML = '';
-        },
-      };
-    }
-  }*/
   /**
    * 直接显示
    * @param {*} res 响应
@@ -861,15 +837,15 @@ layui.use(function () {
           }
         }
         field.s = 'tx';
-      } else {
-        throw '无法提取音乐ID';
       }
+      if (url) field.i = url;
+      else throw '无法提取音乐ID';
       if (field.s !== 'tx' && !numreg.test(url)) {
         throw '音乐ID校验失败';
       }
-      field.i = url;
       form.val('fm', field); // 更新表单
     }
+    field.i = field.i.trim();
     // return [url, src];
   }
 
@@ -921,19 +897,13 @@ layui.use(function () {
         break;
       case mMov:
         fp[0] = mVid;
-        // fp[3] = field.vq;
-        // cb = function (/** @type {lxs.Resp<lxs.ILinkInfo>} */ mov) {
-        //   handleMov(field, mov.data);
-        // };
         cb = function (/** @type {lxs.Resp<lxs.IMovieInfo>} */ vid) {
           handleVid(field, vid.data);
         };
         break;
       case mMid:
         cb = function (/** @type {lxs.Resp<lxs.IMusicInfo>} */ mid) {
-          // info.innerHTML = "";
           handleMid(field, mid.data);
-          // showScheme(field, mid.data);
         };
         break;
       default:
@@ -972,4 +942,9 @@ layui.use(function () {
   }
   if (location.hash) hc();
   addEventListener('hashchange', hc);
+  // @ts-ignore 隐藏功能：右键/长按重置按钮强制清理播放器
+  document.querySelector('button[type="reset"]').oncontextmenu = function (e) {
+    e.preventDefault();
+    handleCls();
+  };
 });

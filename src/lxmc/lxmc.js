@@ -10,9 +10,7 @@ layui.use(function () {
     auto: false,
     choose: function (/**@type {Layui.UploadCallbackArg} */ obj) {
       // 获取文件对象
-      var fl = /**@type {File&{ext:string}} */ (
-        Object.values(obj.getChooseFiles())[0]
-      );
+      var fl = /**@type {File&{ext:string}} */ (Object.values(obj.getChooseFiles())[0]);
       /**@type {Promise<string>} */
       var pm;
       switch (fl.ext) {
@@ -55,6 +53,8 @@ layui.use(function () {
  * @property {string} id 列表 ID
  * @property {string} name 列表名称
  * @property {PlayListItem[]} list 列表数据
+ * @property {string} [source] 来源
+ * @property {string} [sourceListId] 来源列表 ID
  */
 /**
  * 播放列表数据
@@ -231,9 +231,7 @@ function formatScheme(item) {
         );
     },
     function () {
-      open(
-        'lxmusic://music/play?data=' + encodeURIComponent(JSON.stringify(data)),
-      );
+      open('lxmusic://music/play?data=' + encodeURIComponent(JSON.stringify(data)));
       return false;
     },
   );

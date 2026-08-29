@@ -8,65 +8,74 @@
     <meta name="keywords" content="lx-source,lxsrcs,lx-music,洛雪音乐">
     <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
+    <link rel="stylesheet" href="../lib/layui-theme-dark/layui-theme-dark-selector.css">
     <link rel="stylesheet" href="match.css">
+    <script src="../lib/layui-theme-dark/auto.js"></script>
   </head>
-  <body class="layui-container">
-    <div style="text-align: center">
-      <b class="layui-font-green" style="font-size: 3rem">LX-Source <i>Next</i></b>
-      <p class="layui-font-black" style="font-size: 1.5rem">多功能音乐解析系统</p>
-      <p class="layui-font-gray">听歌识曲（测试版）</p>
-    </div>
-    <div class="layui-card layui-panel">
-      <div class="layui-card-header">参数设置</div>
-      <div class="layui-card-body">
-        <p class="layui-font-red">注意：此功能需要浏览器支持 WASM，部分老旧平台可能无法使用！</p>
-        <p class="layui-font-red">在非 HTTPS 环境下，请通过本地搭建解决麦克风权限问题（从 127.0.0.1 访问）</p>
-        <p><a href="demo.html" target="_blank">回到旧版</a></p>
-        <br>
-        <audio id="audio" controls autoplay></audio>
-        <canvas id="canvas"></canvas>
-
-        <div style="text-align: center">
-          <button type="button" class="layui-btn layui-btn-lg layui-btn-radius layui-btn-fluid" id="invoke">听歌识曲</button>
-          <!-- <input type="checkbox" name="mic" title="开启麦克风权限"> -->
-          <hr>
-          <label for="use-mic">开启麦克风权限</label>
-          <input type="checkbox" name="use-mic" id="usemic">
-          <hr>
-        </div>
-        <button type="button" class="layui-btn layui-btn-primary layui-border-blue" onclick="setKey()">
-          设置密钥
-        </button>
-        <input type="file" name="picker" accept="*" id="file">
-        <!-- <div class="layui-form-item">
-          <div class="layui-input-block">
-            <button type="button" class="layui-btn layui-btn-primary">
+  <body>
+    <div class="layui-container">
+      <div style="text-align: center">
+        <b style="font-size: 36px"><span class="layui-font-green">LX-Source</span> <i class="layui-font-blue">Next</i></b>
+        <p class="layui-font-black" style="font-size: 24px">多功能音乐解析系统</p>
+        <p class="layui-font-gray" style="margin-bottom: 6px">听歌识曲（测试版）</p>
+      </div>
+      <div class="layui-card layui-panel">
+        <div class="layui-card-header">参数设置</div>
+        <div class="layui-card-body">
+          <p class="layui-font-red">注意：WY 源需要浏览器支持 WASM，部分老旧平台可能无法使用！</p>
+          <p class="layui-font-red">在非 HTTPS 环境下，请通过本地搭建解决麦克风权限问题（从 127.0.0.1 访问）</p>
+          <p><a href="https://fn.music.163.com/g/chrome-extension-home-page-beta/" target="_blank" rel="noopener noreferrer">官方扩展</a></p>
+          <div class="layui-form layui-form-pane">
+            <div class="layui-form-item">
+              <label class="layui-form-label">来源</label>
+              <div class="layui-input-block">
+                <input type="radio" name="pt" value="wy" title="小芸 WY" checked />
+                <!-- <input type="radio" name="pt" value="mg" title="小蜜 MG" /> -->
+                <!-- <input type="radio" name="pt" value="kw" title="小蜗 KW" /> -->
+                <input type="radio" name="pt" value="kg" title="小枸 KG" />
+                <!-- <input type="radio" name="pt" value="tx" title="小秋 TX" /> -->
+                <!-- <input type="radio" name="s" value="lx" title="小洛 LX" /> -->
+              </div>
+            </div>
+          </div>
+          <br>
+          <audio id="audio" controls></audio>
+          <canvas id="canvas"></canvas>
+          <div class="layui-form" style="text-align: center">
+            <button type="button" class="layui-btn layui-btn-lg layui-btn-radius layui-btn-fluid" id="invoke">听歌识曲</button>
+            <hr>
+            <button type="button" class="layui-btn layui-btn-primary layui-border-blue" onclick="setKey()">
+              设置密钥
+            </button>
+            <button type="button" class="layui-btn layui-btn-primary layui-border-red" id="toggle">
+              开启麦克风权限
+            </button>
+            <button type="button" class="layui-btn layui-btn-primary layui-border-black" id="upload">
               选择文件
             </button>
           </div>
-        </div> -->
+        </div>
+      </div>
+      <div class="layui-card layui-panel">
+        <div class="layui-card-header">识别结果</div>
+        <div class="layui-card-body">
+          <!-- <table id="result" lay-filter="result"></table> -->
+          <pre id="logs"></pre>
+        </div>
+      </div>
+      <div style="text-align: center">
+        <p class="layui-font-black">© 2023-<span id="y"></span> LX-Source Project.</p>
+        <p class="layui-font-gray">仅供调试使用，请对接客户端以获得最佳体验！</p>
+        <br />
       </div>
     </div>
-    <div class="layui-card layui-panel">
-      <div class="layui-card-header">识别结果</div>
-      <div class="layui-card-body">
-        <!-- <table id="result" lay-filter="result"></table> -->
-        <pre id="logs"></pre>
-      </div>
-    </div>
-    <div style="text-align: center">
-      <p class="layui-font-black">© 2023-<span id="y"></span> LX-Source Project.</p>
-      <p class="layui-font-gray">仅供调试使用，请对接客户端以获得最佳体验！</p>
-      <br />
-    </div>
+    <script>
+      document.getElementById('y').innerText = new Date().getFullYear();
+    </script>
+    <script src="../lib/layui@2.9.27/layui.js"></script>
+    <script src="../lib/lxs/common.js"></script>
+    <script src="../conf.js"></script>
+    <script src="match.js"></script>
+    <script src="afp.js"></script>
   </body>
-  <script>
-    document.getElementById('y').innerText = new Date().getFullYear();
-  </script>
-  <script src="../lib/layui@2.9.27/layui.js"></script>
-  <script src="../lib/lxs/common.js"></script>
-  <script src="../conf.js"></script>
-  <script src="afp.wasm.js"></script>
-  <script src="afp.js"></script>
-  <script src="match.js"></script>
 </html>

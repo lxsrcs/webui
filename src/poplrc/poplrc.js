@@ -5,8 +5,8 @@ var poplrc = (function () {
     path = '../' + head + '/',
     name = 'bind';
   var id = Math.random().toString(36).slice(2);
-
-  log('[' + head + ']', 'LX-Source Popup Lyric (test) (r260209)');
+  if (location.protocol === 'file:') path += 'index.html';
+  console.log('[' + head + ']', 'LX-Source Popup Lyric (test) (r260209)');
 
   /**窗口是否可用 */
   function ok() {
@@ -47,7 +47,6 @@ var poplrc = (function () {
       if (pl) {
         if (pl[name]) {
           var i = setInterval(function () {
-            log(ok(), Boolean(pl[name]))
             if (ok()) {
               if (pl[name]) cb();
               else return;
@@ -82,7 +81,6 @@ var poplrc = (function () {
   }
 
   // 关闭回调
-  // addEventListener('unload', exit);
   addEventListener('beforeunload', exit);
 
   return {

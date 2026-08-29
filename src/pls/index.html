@@ -13,27 +13,75 @@
     <link rel="stylesheet" href="../lib/aplayer@1.10.1/APlayer.min.css" />
     <link rel="stylesheet" href="../lib/lxs/mobileplayer.css">
     <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css" />
+    <link rel="stylesheet" href="../lib/layui-theme-dark/layui-theme-dark-selector.css">
     <style>
       /* 移除表格头部工具栏右上角填充，为按钮腾出空间（移动端） */
       .layui-table-tool-temp {
         padding-right: 0;
       }
     </style>
+    <script src="../lib/layui-theme-dark/auto.js"></script>
   </head>
   <body>
     <div class="layui-container">
       <div style="text-align: center">
-        <b class="layui-font-green" style="font-size: 3rem">LX-Source <i>Next</i></b>
-        <p class="layui-font-black" style="font-size: 1.5rem">本地播放列表管理</p>
-        <p class="layui-font-gray">2026-01-10</p>
+        <b style="font-size: 36px"><span class="layui-font-green">LX-Source</span> <i class="layui-font-blue">Next</i></b>
+        <p class="layui-font-black" style="font-size: 24px">本地播放列表管理</p>
+        <p class="layui-font-gray" style="margin-bottom: 6px">2026-06-13</p>
       </div>
-      <div class="layui-card layui-panel">
-        <div class="layui-card-header">打开文件</div>
-        <div class="layui-card-body">
-          <span class="layui-font-red">提示：支持打开后缀为 <code>lxmc</code> 与 <code>json</code> 的 LX-Music 播放列表文件</span>
-          <div class="layui-upload-drag" style="display: block" id="upld">
-            <i class="layui-icon layui-icon-upload"></i>
-            <div>点击选择，或将文件拖拽到此处</div>
+      <div class="layui-collapse layui-panel" lay-accordion style="margin-bottom: 15px">
+        <div class="layui-colla-item">
+          <div class="layui-colla-title">打开文件</div>
+          <div class="layui-colla-content layui-show">
+            <span class="layui-font-red">提示：支持打开后缀为 <code>lxmc</code> 与 <code>json</code> 的 LX-Music 播放列表文件</span>
+            <div class="layui-upload-drag" style="display: block" id="upld">
+              <i class="layui-icon layui-icon-upload"></i>
+              <div>点击选择，或将文件拖拽到此处</div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-colla-item">
+          <div class="layui-colla-title">打开歌单</div>
+          <div class="layui-colla-content">
+            <form class="layui-form layui-form-pane" lay-filter="fm" id="fm">
+              <div class="layui-form-item">
+                <label class="layui-form-label">来源</label>
+                <div class="layui-input-block">
+                  <input type="radio" name="s" value="wy" title="小芸 WY" checked />
+                  <!-- <input type="radio" name="s" value="mg" title="小蜜 MG" />
+                  <input type="radio" name="s" value="kw" title="小蜗 KW" />
+                  <input type="radio" name="s" value="kg" title="小枸 KG" />
+                  <input type="radio" name="s" value="tx" title="小秋 TX" />
+                  <input type="radio" name="s" value="bi" title="小哔 BI" /> -->
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label">歌单</label>
+                <div class="layui-input-block">
+                  <input type="text" name="i" lay-verify="required" autocomplete="off" class="layui-input" placeholder="输入 ID 或 分享链接" />
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label">类型</label>
+                <div class="layui-input-block">
+                  <input type="radio" name="t" value="pl" title="歌单 playlist" checked />
+                  <input type="radio" name="t" value="al" title="专辑 album" />
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <div class="layui-input-block">
+                  <button type="button" class="layui-btn" lay-submit lay-filter="form">
+                    立即提交
+                  </button>
+                  <button type="reset" class="layui-btn layui-btn-primary">
+                    重置
+                  </button>
+                  <button type="button" class="layui-btn layui-btn-primary layui-border-blue" onclick="setKey()">
+                    设置密钥
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       </div>
@@ -60,8 +108,9 @@
       <div class="layui-card layui-panel">
         <div class="layui-card-header">列表数据</div>
         <div class="layui-card-body">
+          <div id="info"></div>
           <table id="data" lay-filter="data"></table>
-          <div id="player"></div>
+          <div id="player" style="margin-top: 15px"></div>
         </div>
       </div>
       <div style="text-align: center">
@@ -79,6 +128,7 @@
     <script src="../lib/lxs/lxspls.js"></script>
     <script src="../conf.js"></script>
     <script src="pls.js"></script>
+    <script src="../lib/lxs/msbind.js"></script>
     <script src="../poplrc/poplrc.js"></script>
     <script src="../lib/aplayer@1.10.1/APlayer.min.js"></script>
     <script src="../lib/pako@2.1.0/pako.es5.min.js"></script>

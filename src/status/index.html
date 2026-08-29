@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="renderer" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>LX-Source Status</title>
+  <meta name="description" content="LX-Source 系统状态">
+  <meta name="keywords" content="lx-source,lxsrcs,lx-music,洛雪音乐">
+  <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon">
+  <link rel="stylesheet" href="../lib/layui@2.9.27/css/layui.css">
+  <link rel="stylesheet" href="../lib/layui-theme-dark/layui-theme-dark-selector.css">
+  <link rel="stylesheet" href="status.css">
+  <script src="../lib/layui-theme-dark/auto.js"></script>
+</head>
+<body>
+  <div class="layui-container">
+    <div class="layui-row layui-col-space10">
+      <div class="layui-col-md6">
+        <div class="layui-row layui-col-space10">
+          <div class="layui-col-sm12">
+            <div class="layui-card layui-panel">
+              <div class="layui-card-header">
+                <i class="layui-icon layui-icon-music"></i> LX-Source <i>Next</i>
+              </div>
+              <div class="layui-card-body">
+                <p>当你看到这个页面时, 服务已经成功跑起来了~</p>
+              </div>
+            </div>
+          </div>
+          <div class="layui-col-sm12">
+            <div class="layui-card layui-panel">
+              <div class="layui-card-header">
+                <i class="layui-icon layui-icon-fonts-code"></i> 脚本下载
+              </div>
+              <div class="layui-card-body">
+                <form class="layui-form" lay-filter="fm" id="fm">
+                  <!-- <h3>目标软件</h3> -->
+                  <div class="layui-row layui-col-space8">
+                    <div class="layui-col-xs12 layui-col-sm6 layui-col-md4">
+                      <input type="radio" name="app" value="lx" lay-skin="none" checked>
+                      <div lay-radio class="lay-skin-checkcard lay-check-dot-2" style="height: 100px">
+                        <div class="lay-skin-checkcard-avatar">
+                          <i class="layui-icon layui-icon-music" style="font-size: 30px"></i>
+                        </div>
+                        <div class="lay-skin-checkcard-detail">
+                          <div class="lay-skin-checkcard-header">LX Music</div>
+                          <div class="lay-skin-checkcard-description lay-ellipsis-multi-line">
+                            一个基于 React native / Electron 开发的音乐软件。
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="layui-col-xs12 layui-col-sm6 layui-col-md4">
+                      <input type="radio" name="app" value="mf" lay-skin="none">
+                      <div lay-radio class="lay-skin-checkcard lay-check-dot-2" style="height: 100px">
+                        <div class="lay-skin-checkcard-avatar">
+                          <i class="layui-icon layui-icon-music" style="font-size: 30px"></i>
+                        </div>
+                        <div class="lay-skin-checkcard-detail">
+                          <div class="lay-skin-checkcard-header">MusicFree</div>
+                          <div class="lay-skin-checkcard-description lay-ellipsis-multi-line">
+                            插件化、定制化、无广告的免费音乐播放器。（测试版）
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- <hr class="ws-space-16"> -->
+                  <!-- <h3>接口密钥</h3> -->
+                  <!-- <input type="text" name="key" placeholder="没有请留空" class="layui-input"> -->
+                  <hr class="ws-space-16">
+                  <div>
+                    <button type="submit" class="layui-btn layui-btn-sm layui-btn-fluid" style="margin-bottom: 5px">复制导入链接</button>
+                    <br>
+                    <button type="button" class="layui-btn layui-btn-sm layui-btn-fluid layui-btn-primary" id="sk">设置接口密钥</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="layui-col-md6">
+        <div class="layui-card layui-panel">
+          <div class="layui-card-header">
+            <i class="layui-icon layui-icon-test"></i> 系统状态
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-xs" id="rf">刷新</button>
+            <span id="ver"></span>
+          </div>
+          <div class="layui-card-body">
+              <ul class="layui-row layui-col-space10" id="bl">
+                <li class="layui-col-xs6">
+                  <div class="layadmin-backlog">
+                    <h3>请求总数</h3>
+                    <p><cite>0</cite></p>
+                  </div>
+                </li>
+                <li class="layui-col-xs6">
+                  <div class="layadmin-backlog">
+                    <h3>实际处理</h3>
+                    <p><cite class="layui-font-red">0</cite></p>
+                  </div>
+                </li>
+                <li class="layui-col-xs6">
+                  <div class="layadmin-backlog">
+                    <h3>启动时间</h3>
+                    <p><b class="layui-font-blue">0</b></p>
+                  </div>
+                </li>
+                <li class="layui-col-xs6">
+                  <div class="layadmin-backlog">
+                    <h3>稳定运行</h3>
+                    <p>
+                      <b>20</b> 天
+                      <b>21</b> 时
+                      <b>10</b> 分
+                      <b>08</b> 秒
+                    </p>
+                  </div>
+                </li>
+              </ul>
+            <div class="layadmin-takerates">
+              <hr class="ws-space-16">
+              <div class="layui-progress" lay-showpercent="y" lay-filter="pg-wy">
+                <h3><code>WY</code> 小芸</h3>
+                <div class="layui-progress-bar layui-bg-red" lay-percent="'Loading...'"></div>
+              </div>
+              <div class="layui-progress" lay-showpercent="y" lay-filter="pg-mg">
+                <h3><code>MG</code> 小蜜</h3>
+                <div class="layui-progress-bar layui-bg-purple" lay-percent="'Loading...'"></div>
+              </div>
+              <div class="layui-progress" lay-showpercent="y" lay-filter="pg-kw">
+                <h3><code>KW</code> 小蜗</h3>
+                <div class="layui-progress-bar layui-bg-orange" lay-percent="'Loading...'"></div>
+              </div>
+              <div class="layui-progress" lay-showpercent="y" lay-filter="pg-kg">
+                <h3><code>KG</code> 小枸</h3>
+                <div class="layui-progress-bar layui-bg-blue" lay-percent="'Loading...'"></div>
+              </div>
+              <div class="layui-progress" lay-showpercent="y" lay-filter="pg-tx">
+                <h3><code>TX</code> 小秋</h3>
+                <div class="layui-progress-bar layui-bg-cyan" lay-percent="'Loading...'"></div>
+              </div>
+              <div class="layui-progress" lay-showpercent="y" lay-filter="pg-bi">
+                <h3><code>BI</code> 小哔</h3>
+                <div class="layui-progress-bar layui-bg-pink" lay-percent="'Loading...'"></div>
+              </div>
+              <div class="layui-progress" lay-showpercent="y" lay-filter="pg-lx">
+                <h3><code>LX</code> 总计</h3>
+                <div class="layui-progress-bar layui-bg-green" lay-percent="'Loading...'"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align: center">
+      <br>
+      <p class="layui-font-black">© 2023-<span id="y"></span> LX-Source Project.</p>
+      <p class="layui-font-gray">仅供调试使用，请对接客户端以获得最佳体验！</p>
+      <br>
+    </div>
+  </div>
+  <script>
+    document.getElementById('y').innerText = new Date().getFullYear();
+  </script>
+  <script src="../lib/layui@2.9.27/layui.js"></script>
+  <script src="../conf.js"></script>
+  <script src="status.js"></script>
+</body>
+</html>

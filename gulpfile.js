@@ -183,29 +183,15 @@ function action() {
       })
 
       // API：自定义接口替换 / 内嵌模式 移除对 conf.js 引用
-      .pipe(
-        gulpIf(
-          (file) => API === void 0 && isHTML(file) && !inLib(file),
-          replace(regConf, ''),
-        ),
-      )
+      .pipe(gulpIf((file) => API === void 0 && isHTML(file) && !inLib(file), replace(regConf, '')))
       .pipe(
         gulpIf(
           (file) =>
-            API === void 0 &&
-            !inLib(file) &&
-            (isJS(file)
-              ? !isMinFile(file) && !isWasmJsWrapper(file)
-              : isHTML(file)), // 分别检测 js 与 html
+            API === void 0 && !inLib(file) && (isJS(file) ? !isMinFile(file) : isHTML(file)), // 分别检测 js 与 html
           replace(regJs, ''),
         ),
       )
-      .pipe(
-        gulpIf(
-          API !== void 0 && since === void 0,
-          file('conf.js', `var api='${API}'`),
-        ),
-      )
+      .pipe(gulpIf(API !== void 0 && since === void 0, file('conf.js', `var api='${API}'`)))
 
       // HTML：仅生产压缩（保持相对引用）
       .pipe(
@@ -225,12 +211,7 @@ function action() {
       // JS：非 lib、非 .min、非 wasm 包装 → 先 Babel 转 ES5，再在生产模式压缩
       .pipe(
         gulpIf(
-          (file) =>
-            isBabel &&
-            isJS(file) &&
-            !inLib(file) &&
-            !isMinFile(file) &&
-            !isWasmJsWrapper(file),
+          (file) => isBabel && isJS(file) && !inLib(file) && !isMinFile(file),
           babel({
             presets: ['@babel/env'],
           }), // 使用 .babelrc，输出 ES5 语法
@@ -240,10 +221,7 @@ function action() {
         gulpIf(
           (file) =>
             /*isProd &&*/
-            isJS(file) &&
-            !inLib(file) &&
-            !isMinFile(file) &&
-            !isWasmJsWrapper(file),
+            isJS(file) && !inLib(file) && !isMinFile(file),
           terser({
             ecma: 5,
             mangle: true,
@@ -255,9 +233,8 @@ function action() {
       // CSS：非 lib、非 .min → 仅生产压缩
       .pipe(
         gulpIf(
-          (file) =>
-            /*isProd &&*/ isCSS(file) && !inLib(file) && !isMinFile(file),
-          cleanCSS({ level: 2 }),
+          (file) => /*isProd &&*/ isCSS(file) && !inLib(file) && !isMinFile(file),
+          cleanCSS(), // 注：级别 2 会破坏旧版兼容 css
         ),
       )
 
@@ -278,9 +255,7 @@ function action() {
 function copy() {
   const globs = [`${SRC}/**/*`];
   globs.push(`!${SRC}/conf.js`);
-  return gulp
-    .src(globs, { base: SRC, allowEmpty: true, encoding: false })
-    .pipe(gulp.dest(DIST));
+  return gulp.src(globs, { base: SRC, allowEmpty: true, encoding: false }).pipe(gulp.dest(DIST));
 }
 
 /**
@@ -301,5 +276,4 @@ exports.clean = clean;
 exports.build = build;
 exports.dev = dev;
 exports.test = gulp.series(clean, copy);
-exports.default = async () =>
-  console.log('Usage: gulp [ build / dev / clean ]');
+exports.default = async () => console.log('Usage: gulp [ build / dev / clean ]');

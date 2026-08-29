@@ -132,8 +132,16 @@ var lxspls = (function () {
       var pd = 0;
       function end() {
         if (pd) return pd--;
-        if (cb) cb(db);
-        pm.resolve(db);
+        dbNewList(
+          newList('userlist', '默认收藏'),
+          function () {
+            if (cb) cb(db);
+            pm.resolve(db);
+          },
+          function (err) {
+            pm.reject(err);
+          },
+        );
       }
       // 先显示教程提示，关闭后再执行回调操作
       layer.alert(
@@ -505,24 +513,24 @@ var lxspls = (function () {
    */
   function rende2(list, m, e) {
     var tmpl = [
-      '<div class="layui-fluid"><div class="layui-row layui-col-space8" style="text-align:center">',
+      '<div class="layui-fluid plist"><div class="layui-row layui-col-space8" style="text-align:center">',
     ];
     for (var i = 0; i < list.length; i++) {
       var l = list[i];
       var c = m && m.ref && m.ref.includes(l.i);
       // 自增索引从 1 开始，负值表示已存在
       tmpl.push(
-        '<div class="layui-col-sm6 layui-col-md4"><div class="layui-panel" data-id="',
+        '<div class="layui-col-sm6 layui-col-md4"><button data-id="',
         String(c ? -l.i : l.i),
-        '"><span class="layui-font-',
-        c ? 'gray' : 'black',
+        '" class="layui-btn layui-btn-sm layui-btn-primary layui-btn-fluid layui-font-black',
+        c ? ' layui-btn-disabled' : '',
         '">',
         escape(l.name),
-        '</span></div></div>',
+        '</button></div>',
       );
     }
     tmpl.push(
-      '<div class="layui-col-sm6 layui-col-md4"><div class="layui-panel"><span class="layui-font-red">新建列表</span></div></div></div></div>',
+      '<div class="layui-col-sm6 layui-col-md4"><button class="layui-btn layui-btn-sm layui-btn-primary layui-btn-fluid layui-font-red">新建列表</button></div></div></div>',
     );
     e.innerHTML = tmpl.join('');
   }
@@ -926,7 +934,10 @@ var lxspls = (function () {
                 var i = map[d.m + d.s];
                 if (i !== void 0) {
                   // log(head, 'debug-ie-idx', i, d);
-                  ds[i] = d;
+                  var w = ds[i];
+                  w.i = d.i;
+                  w.ref = d.ref;
+                  mergeData(w, d);
                   pd--;
                 }
               }
@@ -963,8 +974,14 @@ var lxspls = (function () {
           function byIdx() {
             var r1 = didx.get([d.m, d.s]);
             r1.onsuccess = function () {
-              // TODO: 智能补全
-              if (r1.result) ds[i] = r1.result;
+              // 智能补全
+              var v = /**@type {pls.TabData} */ (r1.result);
+              if (v) {
+                var w = ds[i];
+                w.i = v.i;
+                w.ref = v.ref;
+                mergeData(w, v);
+              }
             };
           }
           if (d.i) {
@@ -1011,7 +1028,7 @@ var lxspls = (function () {
             }
             update();
 
-            $(lc).on('click', '.layui-panel', function () {
+            $(lc).on('click', 'button', function () {
               var did = $(this).attr('data-id');
               // log(head, 'debug:', '', k);
 
@@ -1209,6 +1226,221 @@ var lxspls = (function () {
       withErr(tx);
     } else errImpl();
   }
+  /**
+   * 导入数据
+   * @param {[pls.TabMeta,pls.TabData[]]} d 列表数据
+   */
+  function dbImport(d) {
+    return $.Deferred(function (pm) {
+      if (db) {
+        var d_meta = d[0];
+        var d_list = d[1];
+        var d_sort = /**@type {pls.TabSort} */ ([]);
+
+        // Step1 查询列表是否已存在
+        var tx = db.transaction([tab_meta, tab_sort], RO);
+        var meta = tx.objectStore(tab_meta);
+        var sort = tx.objectStore(tab_sort);
+        var cur = meta.openCursor();
+        cur.onsuccess = function () {
+          var e = cur.result;
+          if (e) {
+            var /**@type {pls.TabMeta} */ v = e.value;
+            if (v) {
+              if (v.id === d_meta.id) {
+                d_meta.i = v.i;
+                // 取列表索引
+                var r1 = sort.get(/**@type {number} */ (v.i));
+                r1.onsuccess = function () {
+                  d_sort = r1.result || [];
+                };
+              } else e.continue();
+            }
+          }
+        };
+        tx.oncomplete = function () {
+          if (db) {
+            function step3() {
+              if (db) {
+                // 创建索引
+                var /**@type {Record<string,number>} */ map = {};
+                for (var i = 0; i < d_list.length; i++) {
+                  var v = d_list[i];
+                  map[v.m + v.s] = i;
+                }
+                var pending = d_list.length;
+                // 需要添加到列表头部的数据
+                var ext = /**@type {pls.TabSort} */ ([]);
+
+                // Step3 匹配合并数据
+                var tx = db.transaction(tab_data, RW);
+
+                var data = tx.objectStore(tab_data);
+
+                function step4() {
+                  // Step4 添加数据
+
+                  // 此时剩余的未添加数据
+                  for (var k in map) {
+                    var v = d_list[map[k]];
+                    if (v.i !== void 0) {
+                      // 数据存在，但不在当前列表中
+                      ext.push(v.i);
+                    } else {
+                      // 数据不存在
+                      v.ref.push(/**@type {number} */ (d_meta.i));
+                      var r = data.add(v);
+                      var i = ext.push(-1) - 1; // 占位符
+                      (function (v, r, i) {
+                        r.onsuccess = function () {
+                          v.i = /**@type {number} */ (r.result);
+                          ext[i] = /**@type {number} */ (v.i);
+                        };
+                      })(v, r, i);
+                    }
+                  }
+                }
+
+                if (pending === 0) step4();
+                else {
+                  var r0 = data.openCursor();
+                  r0.onsuccess = function () {
+                    var cr = r0.result;
+                    if (cr) {
+                      var /**@type {pls.TabData} */ d = cr.value;
+                      if (d) {
+                        var k = d.m + d.s;
+                        var i = map[k];
+                        if (i !== void 0) {
+                          // 差异补全，本地数据优先
+                          mergeData(d, d_list[i]);
+                          // 就地更新
+                          if (
+                            d.ref.some(function (v) {
+                              return v === d_meta.i;
+                            })
+                          ) {
+                            // 列表中已存在，从索引中删除
+                            delete map[k];
+                          } else {
+                            // 列表中不存在，添加索引序号
+                            d_list[i].i = d.i;
+                            d.ref.push(/**@type {number} */ (d_meta.i));
+                          }
+                          cr.update(d);
+                          if (--pending === 0) return step4();
+                        }
+                        cr.continue();
+                      }
+                    } else step4();
+                  };
+                }
+                tx.oncomplete = function () {
+                  if (ext.length) {
+                    if (db) {
+                      // Step5 保存索引
+                      var tx = db.transaction(tab_sort, RW);
+
+                      var sort = tx.objectStore(tab_sort);
+
+                      d_sort.unshift.apply(d_sort, ext);
+                      sort.put(d_sort, d_meta.i);
+
+                      tx.oncomplete = function () {
+                        pm.resolve();
+                      };
+                      tx.onerror = function () {
+                        pm.reject(tx.error);
+                      };
+                    } else pm.reject(impl);
+                  } else pm.resolve();
+                };
+                tx.onerror = function () {
+                  pm.reject(tx.error);
+                };
+              } else pm.reject(impl);
+            }
+            // Step2 列表不存在时创建
+            if (d_meta.i === void 0) {
+              dbNewList(d_meta, step3, function () {
+                pm.reject(tx.error);
+              });
+            } else step3();
+          } else pm.reject(impl);
+        };
+        tx.onerror = function () {
+          pm.reject(tx.error);
+        };
+      } else pm.reject(impl);
+    });
+  }
+  /**
+   * 创建列表
+   * @param {pls.TabMeta} l_meta 列表信息
+   * @param {(indx:pls.TabSort)=>void} done 成功回调（列表顺序）
+   * @param {(err:any)=>void} fail 失败回调
+   */
+  function dbNewList(l_meta, done, fail) {
+    if (db) {
+      var tx = db.transaction([tab_meta, tab_sort], RW);
+
+      var meta = tx.objectStore(tab_meta);
+      var sort = tx.objectStore(tab_sort);
+
+      var r1 = meta.add(l_meta);
+      r1.onsuccess = function () {
+        l_meta.i = /**@type {number} */ (r1.result);
+
+        // 更新索引
+        var r2 = sort.get(0);
+        r2.onsuccess = function () {
+          var indx = /**@type {pls.TabSort} */ (r2.result || []);
+          indx.push(/**@type {number} */ (l_meta.i));
+
+          var r3 = sort.put(indx, 0);
+          r3.onsuccess = function () {
+            done(indx);
+          };
+        };
+      };
+
+      tx.onerror = function () {
+        fail(tx.error);
+      };
+    } else fail(impl);
+  }
+  /**
+   * 合并数据
+   * @param {pls.TabData} dst 目标
+   * @param {pls.TabData} src 来源
+   */
+  function mergeData(dst, src) {
+    if ((!dst.alia || !dst.alia.length) && src.alia) dst.alia = src.alia;
+    if (dst.ar.length === 1 && src.ar.length > 1) dst.ar = src.ar;
+    else
+      for (var i = 0; i < src.ar.length; i++) {
+        var v = src.ar[i];
+        for (var j = 0; j < dst.ar.length; j++) {
+          var w = dst.ar[j];
+          if ((!w.id || w.id === '0') && v.id && v.id !== '0' && w.name === v.name) w.id = v.id;
+        }
+      }
+    if ((!dst.al.id || dst.al.id === '0') && src.al.id && src.al.id !== '0') dst.al.id = src.al.id;
+    if ((!dst.al.alia || !dst.al.alia.length) && src.al.alia) dst.al.alia = src.al.alia;
+    if (!dst.dt && src.dt) dst.dt = src.dt;
+    if (!dst.mv && src.mv) dst.mv = src.mv;
+    if (dst.fee === 64 && src.fee !== 64) dst.fee = src.fee;
+    for (var i = 0; i < src.file.length; i++) {
+      var x = src.file[i];
+      for (var j = 0; j < dst.file.length; j++) {
+        var y = dst.file[j];
+        if (x.qual === y.qual) {
+          if (!y.size && x.size) y.size = x.size;
+          if (!y.hash && x.hash) y.hash = x.hash;
+        }
+      }
+    }
+  }
 
   return {
     // Getter
@@ -1245,5 +1477,6 @@ var lxspls = (function () {
     // DB
     dbSetSort,
     dbSetData,
+    dbImport,
   };
 })();

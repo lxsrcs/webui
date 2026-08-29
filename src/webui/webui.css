@@ -16,7 +16,7 @@ body,
 }
 .layui-tab-item {
   height: 100%;
-  /* overflow-y: auto; */
+  overflow-y: auto;
 }
 .layui-tab-item iframe {
   height: 100%;

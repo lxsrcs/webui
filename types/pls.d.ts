@@ -46,6 +46,10 @@ declare namespace pls {
     id: string;
     /**名称 */
     name: string;
+    /**来源 */
+    source?: string;
+    /**来源列表 ID */
+    sourceListId?: string;
   };
   /**歌曲数据 */
   type TabData = lxs.IMusicInfo & {

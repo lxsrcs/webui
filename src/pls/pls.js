@@ -6,16 +6,69 @@ layui.use(function () {
     upload = layui.upload,
     layer = layui.layer,
     util = layui.util,
+    escape = util.escape,
+    form = layui.form,
     $ = layui.$;
 
   log(head, 'LX-Source Playlist Manager v251206 (r260102)');
 
-  var base = ((typeof api === 'string' && api) || '../') + 'api/v0/';
+  var abase = ((typeof api === 'string' && api) || '../') + 'api/v';
+  var base = abase + '0/';
+  var plist = abase + '1/plist';
   var player = document.getElementById('player');
+  var info = /**@type {HTMLDivElement} */ (document.getElementById('info'));
+
+  /**
+   * 写入详情
+   * @param {(HTMLElement|string)[][]} d
+   */
+  function writeInfo(d) {
+    info.innerHTML = '';
+    for (var i = 0; i < d.length; i++) {
+      var p = h('p');
+      var b = h('b');
+      b.innerText = d[i][0] + '：';
+      p.appendChild(b);
+      for (var j = 1; j < d[i].length; j++) {
+        var n = d[i][j];
+        if (typeof n === 'string') {
+          p.appendChild(document.createTextNode(n));
+        } else {
+          p.appendChild(n);
+        }
+      }
+      info.appendChild(p);
+    }
+    info.appendChild(h('br'));
+  }
+  function padTime(str) {
+    str = String(str);
+    if (str.length === 1) str = '0' + str;
+    return str;
+  }
+  /**
+   * 格式化日期
+   * @param {Date} d
+   */
+  function formatDate(d) {
+    return String(d.getFullYear()).concat(
+      '-',
+      padTime(d.getMonth() + 1),
+      '-',
+      padTime(d.getDate()),
+      ' ',
+      padTime(d.getHours()),
+      ':',
+      padTime(d.getMinutes()),
+      ':',
+      padTime(d.getSeconds()),
+    );
+  }
 
   upload.render({
     elem: '#upld',
     accept: 'file',
+    acceptMime: '.lxmc,.json',
     exts: 'lxmc|json',
     auto: false,
     choose: function (/**@type {Layui.UploadCallbackArg} */ obj) {
@@ -73,27 +126,25 @@ layui.use(function () {
     lxmcConv = '转换列表数据';
 
   /**
-   * 导入 LX-Music 播放列表
-   * @param {PlayList} data
+   * 转换 LX-Music 播放列表
+   * @param {PlayList} lxmc
    */
-  function lxmcImp(data) {
+  function lxmcToLxs(lxmc) {
     // 解析数据
-    if (data.type !== lxmcType) {
-      layer.msg('不支持的列表版本');
-      return;
-    }
+    if (lxmc.type !== lxmcType) throw '不支持的列表版本';
     /**@type {pls.TabMeta} */
     var meta = {
-      id: data.data.id,
-      name: data.data.name,
+      id: lxmc.data.id,
+      name: lxmc.data.name,
     };
+    if (lxmc.data.source) meta.source = lxmc.data.source;
+    if (lxmc.data.sourceListId) meta.sourceListId = lxmc.data.sourceListId;
     /**@type {pls.TabData[]} */
-    var list = data.data.list.map(function (it) {
-      var isKG = it.source === 'kg';
+    var list = lxmc.data.list.map(function (it) {
       return {
         s: it.source,
         m: /**@type {string} */ (
-          isKG
+          it.source === 'kg'
             ? // @ts-ignore
               it.meta.hash.toUpperCase()
             : it.source === 'mg'
@@ -126,13 +177,37 @@ layui.use(function () {
             qual: q.type,
             sizs: q.size,
           });
-          if (isKG) f.hash = q.hash;
+          if (q.hash) f.hash = q.hash;
           return f;
         }),
       };
     });
-    log(head, lxmcConv, [meta, list]);
+    /**@type {[pls.TabMeta,pls.TabData[]]} */
+    var o = [meta, list];
+    log(head, lxmcConv, lxmc, o);
+    return o;
+  }
+
+  /**
+   * 导入 LX-Music 播放列表
+   * @param {PlayList} data
+   */
+  function lxmcImp(data) {
+    var o = lxmcToLxs(data);
+    var meta = o[0];
+    var list = o[1];
     // 导入列表
+    writeInfo([
+      ['列表详情'],
+      ['ID', meta.id],
+      ['名称', meta.name],
+      [
+        '创建',
+        meta.id.startsWith('userlist')
+          ? formatDate(new Date(Number(meta.id.slice(meta.id.indexOf('_') + 1))))
+          : 'N/A',
+      ],
+    ]);
     renderData([list, []], -1);
   }
   /**
@@ -172,7 +247,7 @@ layui.use(function () {
                 var q = {
                   size: f.sizs || formatFileSize(f.size),
                 };
-                if (isKG) q.hash = f.hash;
+                if (f.hash) q.hash = f.hash;
                 _q[f.qual] = q;
                 return Object.assign({ type: f.qual }, q);
               }),
@@ -192,6 +267,8 @@ layui.use(function () {
         }),
       },
     };
+    if (meta.source) data.data.source = meta.source;
+    if (meta.sourceListId) data.data.sourceListId = meta.sourceListId;
     log(head, lxmcConv, data);
     // 压缩文件
     var start = Date.now();
@@ -214,8 +291,10 @@ layui.use(function () {
     a.href = URL.createObjectURL(blob);
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(a.href);
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+    }, 1e3);
   }
 
   // 当前页数据
@@ -241,7 +320,7 @@ layui.use(function () {
         '<div class="layui-col-sm6 layui-col-md4"><div class="layui-panel" data-id="',
         String(i),
         '"><span class="layui-font-black">',
-        util.escape(l.name),
+        escape(l.name),
         '</span></div></div>',
       );
     }
@@ -276,6 +355,22 @@ layui.use(function () {
             log(head, '获得列表数据', cp);
 
             layer.close(li);
+
+            var sp = h('span');
+            sp.className = 'layui-font-gray';
+            sp.innerText = '(' + String(m.i) + ')';
+            writeInfo([
+              ['列表详情'],
+              ['ID', m.id, ' ', sp],
+              ['名称', m.name],
+              [
+                '创建',
+                m.id.startsWith('userlist')
+                  ? formatDate(new Date(Number(m.id.slice(m.id.indexOf('_') + 1))))
+                  : 'N/A',
+              ],
+            ]);
+
             renderData(cp, i);
 
             // var list = cp[0];
@@ -320,6 +415,10 @@ layui.use(function () {
           id: 'ren',
         },
         {
+          title: '调整位置',
+          id: 'mov',
+        },
+        {
           title: '导入',
           id: 'imp',
         },
@@ -352,9 +451,63 @@ layui.use(function () {
               // 重命名
               lxspls.uiRenList(mlist, i, update);
               break;
+            case 'mov':
+              // 调整位置
+              layer.msg('TODO');
+              break;
             case 'imp':
               // 导入
-              layer.msg('暂不支持，请在上方打开后手动导入');
+              var input = h('input');
+              input.type = 'file';
+              input.accept = '.lxmc';
+              input.style.display = 'none';
+              input.onchange = function () {
+                var files = /**@type {FileList} */ (input.files);
+                document.body.removeChild(input);
+                if (!files.length) {
+                  layer.msg('未选择文件');
+                  return;
+                }
+                /*if (!/\.lxmc$/i.test(files[0].name)) {
+                  layer.msg('请选择 .lxmc 文件');
+                  return;
+                }*/
+                var li = layer.load(2);
+                var pm = $.Deferred();
+                var fr = new FileReader();
+                fr.onload = function () {
+                  try {
+                    pm.resolve(
+                      pako.ungzip(/**@type {ArrayBuffer} */ (fr.result), { to: 'string' }),
+                    );
+                  } catch (err) {
+                    pm.reject(err);
+                  }
+                };
+                fr.onerror = function () {
+                  pm.reject(fr.error);
+                };
+                fr.readAsArrayBuffer(files[0]);
+                pm.then(function (txt) {
+                  try {
+                    return lxspls.dbImport(lxmcToLxs(JSON.parse(txt)));
+                  } catch (err) {
+                    return $.Deferred().reject(err);
+                  }
+                })
+                  .done(function () {
+                    layer.msg('导入成功');
+                    refresh();
+                  })
+                  .fail(function (err) {
+                    layer.alert(String(err), { title: '错误', icon: 2 });
+                  })
+                  .always(function () {
+                    layer.close(li);
+                  });
+              };
+              document.body.appendChild(input);
+              input.click();
               break;
             case 'exp':
               // 导出
@@ -403,6 +556,8 @@ layui.use(function () {
         return badge('blue', '小枸');
       case 'tx':
         return badge('cyan', '小秋');
+      case 'bi':
+        return badge('pink', '小哔');
       // case 'lx':
       case 'local':
         return badge('green', '本地');
@@ -416,7 +571,7 @@ layui.use(function () {
    * @returns
    */
   function tmplName(d) {
-    var tmpl = [util.escape(d.d.name), parseFee(d.d.fee)];
+    var tmpl = [escape(d.d.name), parseFee(d.d.fee)];
     if (d.d.mv) tmpl.push(hbadge('" lay-event="mv', '视频'));
     return tmpl.join(' ');
   }
@@ -531,6 +686,19 @@ layui.use(function () {
     if (key) req.headers = { 'X-Request-Key': key };
     return $.ajax(req);
   }
+  /**
+   * 回落音质
+   * @param {pls.TabData} mid
+   */
+  function fq(mid) {
+    var fq;
+    for (var i = mid.file.length - 1; i >= 0; i--) {
+      var q = mid.file[i].qual;
+      if (q === '320k') break;
+      if (!fq && (q === '192k' || q === '128k')) fq = q;
+    }
+    return fq || '320k';
+  }
 
   var mUrl = 'url',
     mMid = 'mid',
@@ -542,28 +710,13 @@ layui.use(function () {
    * 渲染数据
    * @param {pls.cParam<pls.TabData>} cp
    * @param {number} mi
+   * @param {Form} [pform]
    */
-  function renderData(cp, mi) {
+  function renderData(cp, mi, pform) {
     dlist = cp[0];
     dindx = cp[1];
-    if (mi != -1) layer.msg('载入「' + util.escape(mlist[mi].name + '」'));
-    var data = dlist.map(function (d) {
-      return {
-        /**index */
-        // n: i + 1,
-        /**mid */
-        i: d.m,
-        /**artist */
-        r: joinAr(d.ar),
-        /**album */
-        l: d.al.name,
-        /**interval */
-        t: d.t || formatTime(d.dt),
-        /**raw */
-        d,
-      };
-    });
-    table.render({
+    // if (mi != -1) layer.msg('载入「' + escape(mlist[mi].name + '」'));
+    var opt = /**@type {Layui.TableOptions} */ ({
       elem: '#data',
       cols: [
         [
@@ -607,7 +760,6 @@ layui.use(function () {
           },
         ],
       ],
-      data: data,
       height: 520,
       toolbar: tmplToolbar(),
       defaultToolbar: ['filter'],
@@ -616,6 +768,99 @@ layui.use(function () {
       // limit: 100,
       // limits: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
     });
+    if (pform) {
+      // opt.page = true;
+      opt.url = [plist, pform.s, pform.t, pform.i.trim()].join('/');
+      /*opt.request = {
+        pageName: 'pg',
+        limitName: 'sz',
+      };*/
+      opt.parseData = function (/**@type {lxs.Resp<lxs.IListInfo<pls.TabData>>} */ res) {
+        var out = /**@type {Layui.TableResponse} */ ({
+          code: res.code,
+          msg: res.msg,
+        });
+        if (res.code === 0) {
+          var data = res.data;
+          var pt = pform.s;
+          var a = h('a');
+          a.innerHTML = '封面';
+          a.target = '_blank';
+          a.href = data.covr;
+          a.rel = 'noopener noreferrer';
+          var b = h('span');
+          b.innerHTML = '导入';
+          b.onclick = function () {
+            var li = layer.load(2);
+            lxspls
+              .dbImport([meta, data.item])
+              .done(function () {
+                layer.msg('导入成功');
+                refresh();
+              })
+              .fail(function (err) {
+                layer.alert(String(err), { title: '错误', icon: 2 });
+              })
+              .always(function () {
+                layer.close(li);
+              });
+          };
+          writeInfo([
+            ['列表详情'],
+            ['ID', data.id],
+            ['名称', data.name],
+            ['简介', data.desc],
+            ['操作', a, ' ', b],
+          ]);
+          var isPL = pform.t === 'pl';
+          /**@type {pls.TabMeta} */
+          var meta = {
+            id: pt + (isPL ? '__' : '_' + pform.t + '_') + data.id,
+            name: data.name,
+            source: pt,
+            sourceListId: isPL ? data.id : pform.t + '_' + data.id,
+          };
+          // out.count = data.total;
+          out.data = data /*.items*/.item
+            .map(function (d) {
+              d.s = pt;
+              d.m = d.id;
+              d.t = formatTime(d.dt);
+              d.ref = [];
+              return {
+                i: d.m,
+                r: joinAr(d.ar),
+                l: d.al.name,
+                t: d.t,
+                d,
+              };
+            });
+          log(meta, data.item);
+        } else info.innerHTML = '';
+        return out;
+      };
+      var key = localStorage.getItem(skey);
+      if (key) opt.headers = { 'X-Request-Key': key };
+    } else {
+      var data = dlist.map(function (d) {
+        return {
+          /**index */
+          // n: i + 1,
+          /**mid */
+          i: d.m,
+          /**artist */
+          r: joinAr(d.ar),
+          /**album */
+          l: d.al.name,
+          /**interval */
+          t: d.t || formatTime(d.dt),
+          /**raw */
+          d,
+        };
+      });
+      opt.data = data;
+    }
+    table.render(opt);
     // 绑定事件
     table.on('tool(data)', function (obj) {
       var d = /**@type {typeof data[number]} */ (obj.data);
@@ -635,14 +880,12 @@ layui.use(function () {
             ap.list.add({
               name: d.d.name,
               artist: d.r + ' - ' + d.l,
-              url: withKey([mUrl, d.d.s, d.i, '320k']),
+              url: withKey([mUrl, d.d.s, d.i, fq(d.d)]),
               cover: withKey([mPic, d.d.s, d.i, 's']),
               lrc: withKey([mLrc, d.d.s, d.i, '']),
               v: d,
             });
             ap.list.switch(ap.list.audios.length - 1);
-
-            if (ap.paused) ap.play();
           } else open(['../outer/#/url', d.d.s, d.i].join('/'));
           break;
         case 'show':
@@ -696,7 +939,7 @@ layui.use(function () {
                     {
                       title:
                         '将「<span class="layui-font-blue">' +
-                        util.escape(d.d.name) +
+                        escape(d.d.name) +
                         '</span>」的位置调整到：',
                       // value: String(ci + 1), // 好像不用原位置，还要删掉再输
                       placeholder: '请输入新的位置',
@@ -770,6 +1013,8 @@ layui.use(function () {
       switch (obj.event) {
         case 'play':
           if (ap) {
+            // 当播放器被移除时取消回调
+            ap.audio.onloadstart = null;
             ap.destroy();
             ap = null;
             poplrc.exit();
@@ -786,7 +1031,7 @@ layui.use(function () {
               return {
                 name: v.d.name,
                 artist: v.r + ' - ' + v.l,
-                url: withKey([mUrl, v.d.s, v.i, '320k']),
+                url: withKey([mUrl, v.d.s, v.i, fq(v.d)]),
                 cover: withKey([mPic, v.d.s, v.i, 's']),
                 lrc: withKey([mLrc, v.d.s, v.i, '']),
                 v,
@@ -796,9 +1041,6 @@ layui.use(function () {
           var au = /**@type {HTMLAudioElement} */ (ap.audio);
 
           au.onloadstart = function () {
-            // 当播放器被移除时取消回调
-            if (!ap || !ap.list) return (au.onloadstart = null);
-
             var a = ap.list.audios[ap.list.index],
               /**@type {typeof data[number]} */ v = a.v;
             var covm = withKey([mPic, v.d.s, v.i, 'm']);
@@ -841,44 +1083,19 @@ layui.use(function () {
                   },
                 ],
               });
+
+            if (au.paused) au.play();
           };
 
-          if (navigator.mediaSession) {
-            navigator.mediaSession.setActionHandler('previoustrack', function () {
+          msbind(null, au, {
+            previoustrack: function () {
               ap.skipBack();
-            });
-            navigator.mediaSession.setActionHandler('nexttrack', function () {
+            },
+            nexttrack: function () {
               ap.skipForward();
-            });
-            if (layui.device().mobile)
-              au.ontimeupdate = function () {
-                if (isFinite(au.duration))
-                  navigator.mediaSession.setPositionState({
-                    duration: au.duration,
-                    position: au.currentTime || 0,
-                    playbackRate: au.playbackRate || 1,
-                  });
-              };
-            navigator.mediaSession.setActionHandler('play', function () {
-              ap.play();
-            });
-            navigator.mediaSession.setActionHandler('pause', function () {
-              ap.pause();
-            });
-            navigator.mediaSession.setActionHandler('stop', function () {
-              ap.destroy();
-            });
-            navigator.mediaSession.setActionHandler('seekto', function (d) {
-              if (d.seekTime) {
-                if (d.fastSeek) {
-                  au.fastSeek(d.seekTime);
-                } else {
-                  au.currentTime = d.seekTime;
-                }
-              }
-            });
-          }
-          ap.play();
+            },
+          });
+          // ap.play();
           break;
         case 'adds':
           if (d.length === 0) break;
@@ -975,9 +1192,9 @@ layui.use(function () {
                         var i = ids.indexOf('/');
                         if (i === -1) return layer.msg('无平台参数');
 
-                        var s = ids.substring(0, i);
+                        var s = ids.slice(0, i);
                         if (s.length !== 2) return layer.msg('参数校验失败');
-                        var m = ids.substring(i + 1).split('|');
+                        var m = ids.slice(i + 1).split('|');
                         log(head, '歌曲批量导入', s, m);
 
                         var l2 = layer.load(2);
@@ -1108,4 +1325,36 @@ layui.use(function () {
   });
 
   lxspls.use(refresh);
+
+  /// 打开歌单 ///
+  /**
+   * @typedef {Object} Form 表单
+   * @property {string} s 平台
+   * @property {string} i 查询
+   * @property {'pl'|'al'} t 类型
+   */
+  function fm(/**@type {Layui.LayFormData} */ data) {
+    var /**@type {Form} */ field = data.field;
+    log('Form:', field);
+
+    renderData([[], []], -1, field);
+  }
+  form.on('submit(form)', fm);
+  // @ts-ignore
+  document.getElementById('fm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    form.submit('fm', fm);
+  });
+  // @ts-ignore
+  document.querySelector('button[type="reset"]').oncontextmenu = function (e) {
+    e.preventDefault();
+    info.innerHTML = '';
+    var tab = document.querySelector('div[lay-table-id="data"]');
+    if (tab) /**@type {ParentNode} */ (tab.parentNode).removeChild(tab);
+    if (ap) {
+      ap.destroy();
+      ap = null;
+      poplrc.exit();
+    }
+  };
 });

@@ -83,7 +83,7 @@
           elem: '#result', // 绑定元素选择器
           page: true,
           // 异步属性
-          url: [base, field.pt, field.t, field.q].join('/'),
+          url: [base, field.pt, field.t, field.q.trim()].join('/'),
           request: {
             pageName: 'pg', // 页码的参数名称，默认：page
             limitName: 'sz', // 每页数据条数的参数名，默认：limit

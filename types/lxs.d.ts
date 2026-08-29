@@ -113,6 +113,20 @@ declare namespace lxs {
     lxlyric: string;
   };
 
+  /**列表详情 */
+  type IListInfo<T> = {
+    /**列表 ID */
+    id: string;
+    /**列表名称 */
+    name: string;
+    /**列表简介 */
+    desc: string;
+    /**列表封面 */
+    covr: string;
+    /**列表内容 */
+    item: T[];
+  };
+
   /**视频详情 */
   type IMovieInfo = {
     /**视频 ID */
@@ -149,6 +163,12 @@ declare namespace lxs {
     link: string;
   };
 
+  /**听歌识曲 */
+  type IMatchInfo = (IMusicInfo & {
+    /**开始时间（秒） */
+    st: number;
+  })[];
+
   // const //
 
   /**音质列表 */
@@ -168,7 +188,7 @@ declare namespace lxs {
   /**画质列表 */
   type vQual = '240p' | '360p' | '480p' | '720p' | '1080p';
   /**平台列表 */
-  type Plat = 'wy' | 'mg' | 'kw' | 'kg' | 'tx' | 'local';
+  type Plat = 'wy' | 'mg' | 'kw' | 'kg' | 'tx' | 'bi' | 'local';
 
   // webui //
 

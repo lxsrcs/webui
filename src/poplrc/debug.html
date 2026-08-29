@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>LX-Source Poplrc DevTool</title>
+    <meta name="description" content="LX-Source 浮窗歌词调试工具" />
+    <meta name="keywords" content="lx-source,lxsrcs,lx-music,洛雪音乐" />
+    <link rel="shortcut icon" href="../LXS_1.0_1024.ico" type="image/x-icon" />
+  </head>
+  <body>
+    <h2>浮窗歌词调试工具</h2>
+    <div>
+      <label for="f1">载入音乐:</label>
+      <input type="file" name="f1" id="f1" accept="audio/*" />
+      <br />
+      <label for="f2">载入歌词:</label>
+      <input type="file" name="f2" id="f2" accept=".lrc,.txt" />
+      <br />
+      <label for="f3">载入封面:</label>
+      <input type="file" name="f3" id="f3" accept="image/*" />
+    </div>
+    <div style="margin: 20px 0 20px 0">
+      <button id="bp">打开浮窗</button>
+      <button id="bd">关闭浮窗</button>
+    </div>
+    <audio id="au" controls></audio>
+    <p>© 2023-<span id="y"></span> LX-Source Project.</p>
+    <script>
+      document.getElementById('y').innerText = new Date().getFullYear();
+      (function () {
+        // 元素
+        var f1 = /**@type {HTMLInputElement} */ (document.getElementById('f1'));
+        var f2 = /**@type {HTMLInputElement} */ (document.getElementById('f2'));
+        var f3 = /**@type {HTMLInputElement} */ (document.getElementById('f3'));
+        var au = /**@type {HTMLAudioElement} */ (document.getElementById('au'));
+        // 文件
+        var mp3,
+          lrc = '',
+          img = '';
+        // 音乐
+        f1.onchange = function () {
+          if (!f1.files.length) return;
+          // 注：IE 不支持播放 blob
+          if (document.documentMode) {
+            var r = new FileReader();
+            r.onload = function () {
+              mp3 = r.result;
+            };
+            r.onerror = function () {
+              mp3 = '';
+              alert(r.error);
+            };
+            r.readAsDataURL(f1.files[0]);
+          } else {
+            if (mp3) URL.revokeObjectURL(mp3);
+            mp3 = URL.createObjectURL(f1.files[0]);
+            console.log('载入音乐', mp3);
+          }
+        };
+        // 歌词
+        f2.onchange = function () {
+          if (!f2.files.length) return;
+          var r = new FileReader();
+          r.onload = function () {
+            lrc = r.result;
+            // console.log('载入歌词', lrc);
+          };
+          r.onerror = function () {
+            lrc = '';
+            alert(r.error);
+          };
+          r.readAsText(f2.files[0]);
+        };
+        // 封面
+        f3.onchange = function () {
+          if (!f3.files.length) return;
+          if (img) URL.revokeObjectURL(img);
+          img = URL.createObjectURL(f3.files[0]);
+          console.log('载入封面', img);
+        };
+        // 浮窗
+        var bp = /**@type {HTMLButtonElement} */ (document.getElementById('bp'));
+        bp.onclick = function () {
+          if (!mp3) {
+            alert('未载入音频');
+            return;
+          }
+          if (au.src !== mp3) au.src = mp3;
+          au.play();
+          poplrc.bind(au, { lyric: lrc, tlyric: '', rlyric: '' }, img);
+        };
+        var bd = /**@type {HTMLButtonElement} */ (document.getElementById('bd'));
+        bd.onclick = function () {
+          poplrc.exit();
+        };
+      })();
+    </script>
+    <script src="poplrc.js"></script>
+  </body>
+</html>

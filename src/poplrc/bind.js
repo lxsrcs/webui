@@ -1,19 +1,17 @@
 // LX-Source Poplrc Binding (test) (r260208)
 var bind = (function () {
   // @ts-ignore .classList.add('ie')
-  if (document.documentMode) document.documentElement.className = 'ie';
+  if (document.documentMode) document.body.className = 'ie';
   var div = /**@type {HTMLDivElement} */ (document.getElementById('lrc')),
     bg = /**@type {HTMLDivElement} */ (document.getElementById('bg')),
     l = /**@type {HTMLParagraphElement} */ (div.children[0]),
     t = /**@type {HTMLParagraphElement} */ (div.children[1]),
     r = /**@type {HTMLParagraphElement} */ (div.children[2]),
     eBeforeunload = 'beforeunload',
-    ePlay = 'play',
-    ePause = 'pause',
-    eSeeked = 'seeked',
-    eCanplay = 'canplay',
-    _close,
-    _toggle;
+    eUpdate = 'timeupdate',
+    eListen = ['playing', 'pause', 'seeked'],
+    /**@type {(()=>void)?} */ _close,
+    /**@type {(()=>void)?} */ _toggle;
   // @ts-ignore
   var lrc = new Lyric({
     onPlay: function (line, text) {
@@ -46,18 +44,67 @@ var bind = (function () {
   document.body.onclick = function () {
     if (_toggle) _toggle();
   };
+  document.body.ondblclick = function () {
+    // 双击全屏
+    if (
+      !(
+        document.fullscreenElement ||
+        // @ts-ignore
+        document.webkitFullscreenElement ||
+        // @ts-ignore
+        document.msFullscreenElement
+      )
+    ) {
+      var el = document.documentElement;
+      if (el.requestFullscreen)
+        el.requestFullscreen().then(function () {
+          // @ts-ignore
+          screen.orientation.lock('landscape');
+        });
+      // @ts-ignore
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      // @ts-ignore
+      // else if (el.msRequestFullscreen) el.msRequestFullscreen();
+      else if (el.msRequestFullscreen) alert('兼容性问题，请按 F11 手动全屏');
+      // 注：IE 全屏接口有 BUG，会导致元素不居中。
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+      // @ts-ignore
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      // @ts-ignore
+      // else if (document.msExitFullscreen) document.msExitFullscreen();
+    }
+  };
   // 右键切换暗色模式
   document.body.oncontextmenu = function (e) {
     e.preventDefault();
-    document.documentElement.classList.toggle('ie');
+    document.body.classList.toggle('ie');
   };
+  // 无活动自动隐藏鼠标
+  var timer = null;
+  var lastMoveTime = 0;
+  function resetTimer() {
+    document.body.style.cursor = 'auto';
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      document.body.style.cursor = 'none';
+    }, 3000);
+  }
+  addEventListener('mousemove', function () {
+    var now = Date.now();
+    if (now - lastMoveTime > 200) {
+      lastMoveTime = now;
+      resetTimer();
+    }
+  });
+  resetTimer();
   /**
    * 绑定
    * @param {HTMLAudioElement} au
    * @param {lxs.ILyricInfo} ly
    * @param {string} [img]
    */
-  return function bind(au, ly, img) {
+  return function (au, ly, img) {
     // 初始化
     l.innerText = document.title;
     t.innerText = r.innerText = '';
@@ -73,31 +120,6 @@ var bind = (function () {
     console.log(arguments);
     if (!arguments.length) return;
     if (img) bg.style.backgroundImage = "url('" + img + "')";
-
-    // var parsed = [];
-    // @ts-ignore
-    // var lrc = new Lyric({
-    //   onPlay: function (line, text) {
-    //     // console.log(parsed[line].text + '\n' + parsed[line].extendedLyrics.join('\n'));
-    //     // console.log(lrc.lines[lrc.curLineNum].time - lrc.offset - au.currentTime * 1000)
-    //     // div.innerHTML = text + '<br>' + parsed[line].extendedLyrics.join('<br>');
-
-    //     var d = parsed[line].extendedLyrics;
-    //     console.log(parsed[line]);
-
-    //     l.innerText = text;
-    //     t.innerText = d[0] || '';
-    //     r.innerText = d[1] || '';
-    //   },
-    //   onSetLyric: function (lines) {
-    //     parsed = lines;
-    //     console.log(lines);
-    //   },
-    //   lyric: ly.lyric,
-    //   extendedLyrics: [ly.tlyric, ly.rlyric],
-    //   offset: 0,
-    //   playbackRate: au.playbackRate || 1,
-    // });
 
     lrc.setLyric(ly.lyric, [ly.tlyric, ly.rlyric]);
     // lrc.setPlaybackRate(au.playbackRate);
@@ -120,36 +142,34 @@ var bind = (function () {
       // if (!isPlay()) _pause();
       if (isPause()) _pause();
     }
+    var n = 0;
+    function _update() {
+      if (n++ > 0) au.removeEventListener(eUpdate, _update);
+      _seeked();
+    }
 
-    au.addEventListener(ePlay, _play);
-    au.addEventListener(ePause, _pause);
-    au.addEventListener(eSeeked, _seeked);
-    au.addEventListener(eCanplay, _seeked);
+    var listens = [
+      // playing
+      function () {
+        _play();
+        n = 0;
+        au.addEventListener(eUpdate, _update);
+      },
+      // pause
+      _pause,
+      // seeked
+      _seeked,
+    ];
+    for (var i = 0; i < listens.length; i++) au.addEventListener(eListen[i], listens[i]);
 
     _close = function () {
-      au.removeEventListener(ePlay, _play);
-      au.removeEventListener(ePause, _pause);
-      au.removeEventListener(eSeeked, _seeked);
-      au.removeEventListener(eCanplay, _seeked);
+      au.removeEventListener(eUpdate, _update);
+
+      for (var i = 0; i < listens.length; i++) au.removeEventListener(eListen[i], listens[i]);
     };
     addEventListener(eBeforeunload, _close);
 
-    // 正在播放，同步进度
-    // if (isPlay()) _play();
-    _seeked();
-
-    // if (opener) {
-    //   if (opener.closed) close();
-
-    //   // dom.oncontextmenu = function (e) {
-    //   //   e.preventDefault();
-    //   //   if (opener) opener.focus();
-    //   // };
-
-    //   opener.onclose = function () {
-    //     close();
-    //   };
-    // }
+    _seeked(); // 同步进度
 
     _toggle = function () {
       if (isPause()) {

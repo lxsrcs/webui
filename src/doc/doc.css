@@ -53,6 +53,9 @@ div.lxd pre code {
   white-space: pre;
   background-color: #f0f8ff;
 }
+.dark div.lxd pre code {
+  background-color: #232324 /* var(--lay-color-bg-2) */;
+}
 
 /* 移动端 */
 @media screen and (max-width: 768px) {
@@ -64,4 +67,12 @@ div.lxd pre code {
   div.lxd div {
     padding-left: 0.5rem;
   }
+}
+
+/* 隐藏文字 */
+div.lxd .hidden {
+  color: #fff;
+}
+.dark div.lxd .hidden {
+  color: #17171a /* var(--lay-color-bg-1) */;
 }

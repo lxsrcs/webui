@@ -2,10 +2,14 @@
 // Copyright © 2023-2026 LX-Source Project.
 layui.use(function () {
   var lxswebui = 'lxswebui',
+    isLocal = location.protocol === 'file:',
+    $ = layui.$,
     title = document.title,
     element = layui.element,
     layer = layui.layer,
     form = layui.form;
+
+  if (isLocal) layer.msg('直接打开 HTML 文件会导致权限受限，部分功能不可用！');
 
   // hash 双向绑定 (测试版)
   // 逻辑不明，能运行就最好别动 >^<
@@ -26,9 +30,9 @@ layui.use(function () {
           layer.close(li);
           if (ifr) {
             ifrw = ifr.contentWindow;
-            if (ifrw) {
+            try {
               // 注入初始化
-              if (typeof ifrw[lxswebui] !== 'number') {
+              if (ifrw && typeof ifrw[lxswebui] !== 'number') {
                 ifrw.addEventListener('hashchange', function () {
                   var /**@type {Window} */ ifrw = this;
 
@@ -46,8 +50,7 @@ layui.use(function () {
                 ifrw[lxswebui] = 1;
 
                 // TODO: 内部多窗口
-                // @ts-ignore
-                ifrw.open = function (url) {
+                function ropen(url) {
                   if (sets.open && arguments.length === 1) {
                     // 解析 outer 跳转
                     if (
@@ -60,13 +63,22 @@ layui.use(function () {
                         return;
                       }
                     }
-                    // open(url, lxswebui, 'popup');
                   }
                   return open.apply(window, arguments);
-                };
+                }
+                ifrw.open = ropen;
+                // a 标签兼容
+                if (data.id === 'match' || data.id === 'lxs')
+                  $(ifrw.document).on('click', 'a', function (e) {
+                    var href = $(this).attr('href');
+                    if (href && href.indexOf('outer/') !== -1) {
+                      e.preventDefault();
+                      ropen(href);
+                    }
+                  });
                 if (sets.title) document.title = ifrw.document.title + ' - ' + title;
               }
-            }
+            } catch (_) {}
           }
         };
       }
@@ -95,7 +107,9 @@ layui.use(function () {
 
       if (ifrw) {
         // 取内部 hash
-        hash = ifrw.location.hash.substring(1);
+        try {
+          hash = ifrw.location.hash.substring(1);
+        } catch (_) {}
       }
       // 设置外部 hash
       var ohash = '/' + data.id;
@@ -108,8 +122,9 @@ layui.use(function () {
     // iframe 懒加载
     if (src && !hash) return; // 已加载过
 
-    var realSrc = iframe.data('src');
+    var realSrc = iframe.attr('data-src');
     if (!realSrc) return;
+    if (isLocal) realSrc += 'index.html';
     if (hash) realSrc += '#' + hash;
     // if (hash && ifr) ifr.src = realSrc + '#' + hash;
     iframe.attr('src', realSrc); // 首次加载
@@ -167,6 +182,8 @@ layui.use(function () {
   if (setc) {
     sets = JSON.parse(setc);
   }
+  sets.theme = localStorage.getItem('lay_theme') || 'auto';
+
   form.val('f', sets);
 
   form.on('submit(s)', function (data) {
@@ -181,4 +198,22 @@ layui.use(function () {
   // if (location.hash) hChange();
   // else element.tabChange('t', 'status');
   hChange();
+
+  // 切换主题
+  form.on('radio(t)', function (data) {
+    var ifs = document.querySelectorAll('iframe');
+    var ifw = new Array(ifs.length);
+    // 注：IE 没有 forEach 方法
+    for (var i = 0; i < ifs.length; i++) {
+      ifw[i] = ifs.item(i).contentWindow;
+    }
+    setheme(data.value, ifw);
+    // @ts-ignore IE 刷新背景
+    if (document.documentMode) {
+      location.reload(); // 注：有时候重绘不生效，暂时强制刷新
+      // document.body.style.display = 'none';
+      // document.body.offsetHeight; // 触发重绘
+      // document.body.style.display = '';
+    }
+  });
 });
